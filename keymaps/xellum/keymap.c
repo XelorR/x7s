@@ -89,9 +89,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     ),
 
     [_GAME] = LAYOUT_split_3x5_3( // GAME
-        KC_TAB,    KC_Q,      KC_X,      KC_E,      KC_R,        _______,   _______,   _______,   _______,   KC_TAB,
-        KC_LSFT,   KC_A,      KC_W,      KC_D,      KC_F,        _______,   KC_LEFT,   KC_UP,     KC_RGHT,   KC_RSFT,
-        KC_LCTL,   KC_Z,      KC_S,      KC_C,      KC_V,        KC_ENT,    _______,   KC_DOWN,   _______,   KC_RCTL,
+        KC_TAB,    KC_Q,      KC_W,      KC_E,      KC_R,        _______,   _______,   KC_UP,     _______,   KC_TAB,
+        KC_LSFT,   KC_A,      KC_S,      KC_D,      KC_F,        _______,   KC_LEFT,   KC_DOWN,   KC_RGHT,   KC_RSFT,
+        KC_LCTL,   KC_Z,      KC_X,      KC_C,      KC_V,        KC_ENT,    _______,   _______,   _______,   KC_RCTL,
                     KC_LALT,   KC_SPC,    MO(_GMFN),   MO(_FN),   KC_SPC,    _______
     ),
 
