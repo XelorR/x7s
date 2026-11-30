@@ -1,0 +1,61 @@
+// Miryoku-RU keymap for X.Tips X7S
+// SPDX-License-Identifier: GPL-2.0-or-later
+#pragma once
+
+/* ---------------- Tap-hold ---------------- */
+
+// Fallback term; real values per finger come from get_tapping_term() in keymap.c
+#undef TAPPING_TERM
+#define TAPPING_TERM 160
+#define TAPPING_TERM_PER_KEY
+
+// Same-hand chord -> always tap (layout with L/R/* in keymap.c)
+#define CHORDAL_HOLD
+
+// Ctrl/Alt/Gui (and thumbs): hold only when another key is tapped inside the term
+#define PERMISSIVE_HOLD
+
+// Shift: hold as soon as another key is pressed (selected per key in keymap.c)
+#define HOLD_ON_OTHER_KEY_PRESS_PER_KEY
+
+// Flow Tap: fast typing -> tap. Per-finger values in get_flow_tap_term()
+#define FLOW_TAP_TERM 150
+
+// Quick tap 0: tap-then-hold gives hold (as in Miryoku), no autorepeat on tap-hold keys
+#undef QUICK_TAP_TERM
+#define QUICK_TAP_TERM 0
+
+// Retro tapping only for home-row mods (see get_retro_tapping())
+#define RETRO_TAPPING
+#define RETRO_TAPPING_PER_KEY
+// Neutralize lone Alt / Win flashes on retro tap (no Start menu / menu bar popping)
+#define DUMMY_MOD_NEUTRALIZER_KEYCODE KC_F18
+#define MODS_TO_NEUTRALIZE { MOD_BIT(KC_LEFT_ALT), MOD_BIT(KC_LEFT_GUI) }
+
+/* ---------------- One-shot mods (nav / mouse / media) ---------------- */
+
+// Finite timeout instead of "infinite sticky" behaviour
+#undef ONESHOT_TIMEOUT
+#define ONESHOT_TIMEOUT 5000
+
+/* ---------------- Combos ---------------- */
+
+#undef COMBO_TERM
+#define COMBO_TERM 50
+#define COMBO_SHOULD_TRIGGER
+
+/* ---------------- Mouse keys (Miryoku defaults) ---------------- */
+
+#undef MOUSEKEY_DELAY
+#define MOUSEKEY_DELAY 0
+#undef MOUSEKEY_INTERVAL
+#define MOUSEKEY_INTERVAL 16
+#undef MOUSEKEY_WHEEL_DELAY
+#define MOUSEKEY_WHEEL_DELAY 0
+#undef MOUSEKEY_MAX_SPEED
+#define MOUSEKEY_MAX_SPEED 6
+#undef MOUSEKEY_TIME_TO_MAX
+#define MOUSEKEY_TIME_TO_MAX 64
+
+// NB: keymap uses exactly 16 layers (0..15) = default 16-bit layer_state_t.
+// If you add more layers, add: #define LAYER_STATE_32BIT

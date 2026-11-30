@@ -1,0 +1,51 @@
+# miryoku_ru — Miryoku + RU (ЙЦУКЕН) for X.Tips X7S
+
+Build: `qmk compile -kb x7s -km miryoku_ru`
+
+Static QMK keymap: VIA and Vial are disabled in `rules.mk`, so everything lives in firmware.
+Layers use `LAYOUT_split_3x5_3` (defined in `keymap.c` on top of the x7s `LAYOUT`; the 2 unused bottom-row matrix slots per side are `XXXXXXX`).
+
+OS hotkeys assumed: `Ctrl+Shift+8` → US, `Ctrl+Shift+7` → RU.
+
+## Layers
+
+| # | Layer | Notes |
+|---|-------|-------|
+| 0 | BASE | Colemak (not DH), `'` instead of `;`, Miryoku HRM (GACS), LT thumbs, BUTTON on Z and / |
+| 1 | EXTRA | Plain QWERTY with `;` in place (Ж), same HRM / LT positions as BASE |
+| 2 | TAP | Colemak, no tap-hold |
+| 3 | GAME | Default layer, entered by double-tapping `gam` |
+| 4 | SHORTCUT | Copy of BASE. Turns on automatically while Ctrl, Alt or Gui (held or one-shot) is active on EXTRA |
+| 5 | BUTTON | Miryoku |
+| 6 | NAV | Miryoku + OSM mods, `gam`, extra Del |
+| 7 | NAV_E | Overlay for NAV+EXTRA: `CW_RU` instead of `CW_TOGG` |
+| 8 | MOUSE | Miryoku + OSM mods, `gam`, extra Del |
+| 9 | MEDIA | Miryoku + OSM mods, `gam`, extra Del |
+| 10 | NUM | Miryoku + `gam`, extra Del |
+| 11 | NUM_E | Overlay for NUM+EXTRA: `;` → `$` (Shift+4 = `;` in RU) |
+| 12 | SYM | Miryoku + `gam`, extra Del |
+| 13 | SYM_E | Overlay for SYM+EXTRA: `:` → `^` (Shift+6 = `:` in RU) |
+| 14 | FUN | Miryoku + `gam`, extra Del |
+| 15 | GMFN | Gaming function layer; `base*` = back to the alpha layer used before GAME |
+
+## Combos
+
+| Layer | Keys | Action |
+|-------|------|--------|
+| BASE | l + c | US layout |
+| BASE | f + u | RU layout + EXTRA |
+| EXTRA | w + r | US layout + BASE |
+| EXTRA | u + o | RU layout |
+| EXTRA | u + i | `[` (х) |
+| EXTRA | i + o | `'` (э) |
+| EXTRA | m + , | `]` (ъ) |
+| EXTRA | , + . | `\` |
+
+## Tap-hold
+
+* Chordal Hold: same hand → tap; thumbs and BUTTON layer-taps are `*`.
+* Shift (index): Hold On Other Key Press. Other mods and thumbs: Permissive Hold.
+* Tapping term: index 130, middle/ring/AltGr 160, pinky/BUTTON 180, thumbs 150.
+* Flow Tap: index 120 (0 after a thumb key), middle 140, ring/pinky 150, thumbs 0.
+* Quick Tap 0. Retro tapping only for home-row mods, with an F18 neutralizer for lone Alt/Win.
+* One-shot mods time out after 5 s.
