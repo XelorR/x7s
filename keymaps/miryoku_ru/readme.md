@@ -32,14 +32,14 @@ OS hotkeys assumed: `Ctrl+Shift+8` → US, `Ctrl+Shift+7` → RU.
 
 | Layer | Keys | Action |
 |-------|------|--------|
-| BASE | l + c | US layout |
-| BASE | f + u | RU layout + EXTRA |
+| BASE | w + p | US layout |
+| BASE | l + y | RU layout + EXTRA |
 | EXTRA | w + r | US layout + BASE |
 | EXTRA | u + o | RU layout |
 | EXTRA | u + i | `[` (х) |
 | EXTRA | i + o | `'` (э) |
 | EXTRA | m + , | `]` (ъ) |
-| EXTRA | , + . | `\` |
+| EXTRA | , + . | `` ` `` (ё) |
 
 ## Tap-hold
 

@@ -356,17 +356,17 @@ enum combo_events {
     CB_E_LBRC,
     CB_E_QUOT,
     CB_E_RBRC,
-    CB_E_BSLS,
+    CB_E_GRV,
 };
 
-const uint16_t PROGMEM cmb_b_us[]   = {KC_L, KC_C, COMBO_END};
-const uint16_t PROGMEM cmb_b_ru[]   = {KC_F, KC_U, COMBO_END};
+const uint16_t PROGMEM cmb_b_us[]   = {KC_W, KC_P, COMBO_END};
+const uint16_t PROGMEM cmb_b_ru[]   = {KC_L, KC_Y, COMBO_END};
 const uint16_t PROGMEM cmb_e_us[]   = {KC_W, KC_R, COMBO_END};
 const uint16_t PROGMEM cmb_e_ru[]   = {KC_U, KC_O, COMBO_END};
 const uint16_t PROGMEM cmb_e_lbrc[] = {KC_U, KC_I, COMBO_END};
 const uint16_t PROGMEM cmb_e_quot[] = {KC_I, KC_O, COMBO_END};
 const uint16_t PROGMEM cmb_e_rbrc[] = {KC_M, KC_COMM, COMBO_END};
-const uint16_t PROGMEM cmb_e_bsls[] = {KC_COMM, ALGR_T(KC_DOT), COMBO_END};
+const uint16_t PROGMEM cmb_e_grv[]  = {KC_COMM, ALGR_T(KC_DOT), COMBO_END};
 
 combo_t key_combos[] = {
     [CB_B_US]   = COMBO(cmb_b_us, LANG_US),
@@ -376,7 +376,7 @@ combo_t key_combos[] = {
     [CB_E_LBRC] = COMBO(cmb_e_lbrc, KC_LBRC), // х
     [CB_E_QUOT] = COMBO(cmb_e_quot, KC_QUOT), // э
     [CB_E_RBRC] = COMBO(cmb_e_rbrc, KC_RBRC), // ъ
-    [CB_E_BSLS] = COMBO(cmb_e_bsls, KC_BSLS),
+    [CB_E_GRV]  = COMBO(cmb_e_grv, KC_GRV),   // ё
 };
 
 bool combo_should_trigger(uint16_t combo_index, combo_t *combo, uint16_t keycode, keyrecord_t *record) {
