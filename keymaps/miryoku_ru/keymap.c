@@ -58,6 +58,7 @@ enum custom_keycodes {
     TO_RU_EXTRA,          // RU + default EXTRA
     CW_RU,                // Caps Word that treats ;'[],.` as letters
     GAME_EXIT,            // leave GAME back to the previous alpha layer
+    JIGGLE,               // Getreuer's mouse jiggler: tap to start, any key stops
 };
 
 #define LANG_US_CHORD LCTL(LSFT(KC_8))
@@ -167,7 +168,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [U_MOUSE] = X7S_LAYOUT(
         TD_BOOT, TD_TAP,  TD_EXTR, TD_BASE, U_NA,       U_RDO,   U_PST,   U_CPY,   U_CUT,   U_UND,
-        OS_GUI,  OS_ALT,  OS_CTL,  OS_SFT,  TD_GAME,    U_NU,    MS_LEFT, MS_DOWN, MS_UP,   MS_RGHT,
+        OS_GUI,  OS_ALT,  OS_CTL,  OS_SFT,  TD_GAME,    JIGGLE,  MS_LEFT, MS_DOWN, MS_UP,   MS_RGHT,
         KC_DEL,  KC_ALGR, TD_SYM,  TD_MOUS, U_NA,       U_NU,    MS_WHLL, MS_WHLD, MS_WHLU, MS_WHLR,
                           U_NA,    U_NA,    U_NA,       MS_BTN2, MS_BTN1, MS_BTN3),
 
@@ -444,9 +445,46 @@ static void send_chord(uint16_t kc) {
     unregister_code16(kc);
 }
 
+/* ---- Mouse jiggler (Pascal Getreuer, getreuer.info/posts/keyboards/mouse-jiggler) ----
+ * Moves the pointer in a tiny circle every 16 ms. Any key press stops it.
+ */
+static deferred_token g_jiggler_token = INVALID_DEFERRED_TOKEN;
+static report_mouse_t g_jiggler_report = {0};
+
+static uint32_t jiggler_callback(uint32_t trigger_time, void *cb_arg) {
+    // Deltas for a circle of radius ~4 px, 32 phases
+    static const int8_t deltas[32] = {
+        0, -1, -2, -2, -3, -3, -4, -4, -4, -4, -3, -3, -2, -2, -1, 0,
+        0, 1, 2, 2, 3, 3, 4, 4, 4, 4, 3, 3, 2, 2, 1, 0};
+    static uint8_t phase = 0;
+    g_jiggler_report.x   = deltas[phase];
+    g_jiggler_report.y   = deltas[(phase + 8) & 31];
+    phase                = (phase + 1) & 31;
+    host_mouse_send(&g_jiggler_report);
+    return 16; // ms until next step
+}
+
+static void jiggler_stop(void) {
+    cancel_deferred_exec(g_jiggler_token);
+    g_jiggler_token  = INVALID_DEFERRED_TOKEN;
+    g_jiggler_report = (report_mouse_t){0};
+    host_mouse_send(&g_jiggler_report);
+}
+
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     bool pressed = record->event.pressed;
+
+    // Any key press stops the jiggler (the key itself is still processed,
+    // except JIGGLE, which then acts as a toggle-off)
+    if (g_jiggler_token != INVALID_DEFERRED_TOKEN && pressed) {
+        jiggler_stop();
+        if (keycode == JIGGLE) return false;
+    }
+
     switch (keycode) {
+        case JIGGLE:
+            if (pressed) g_jiggler_token = defer_exec(1, jiggler_callback, NULL);
+            return false;
         case LANG_US:
             if (pressed) send_chord(LANG_US_CHORD);
             return false;

@@ -19,7 +19,7 @@ OS hotkeys assumed: `Ctrl+Shift+8` → US, `Ctrl+Shift+7` → RU.
 | 5 | BUTTON | Miryoku |
 | 6 | NAV | Miryoku + OSM mods, `gam`, extra Del |
 | 7 | NAV_E | Overlay for NAV+EXTRA: `CW_RU` instead of `CW_TOGG` |
-| 8 | MOUSE | Miryoku + OSM mods, `gam`, extra Del |
+| 8 | MOUSE | Miryoku + OSM mods, `gam`, extra Del, `JIGGLE` on qwerty-H position |
 | 9 | MEDIA | Miryoku + OSM mods, `gam`, extra Del |
 | 10 | NUM | Miryoku + `gam`, extra Del |
 | 11 | NUM_E | Overlay for NUM+EXTRA: `;` → `$` (Shift+4 = `;` in RU) |
@@ -52,3 +52,10 @@ OS hotkeys assumed: `Ctrl+Shift+8` → US, `Ctrl+Shift+7` → RU.
 * Nav/Mouse/Media thumb becomes hold immediately when an OSM of that layer is
   pressed (only after a 150 ms typing pause), so `Nav, Win, release Nav, release Win`
   works even when the thumb is released first.
+
+## Mouse jiggler
+
+`JIGGLE` on MOUSE (right hand, home row, inner column = qwerty-H) starts
+Pascal Getreuer's mouse jiggler: the pointer moves in a tiny circle every 16 ms.
+Any key press stops it (pressing `JIGGLE` again just stops it).
+Requires `DEFERRED_EXEC_ENABLE = yes` (set in `rules.mk`).

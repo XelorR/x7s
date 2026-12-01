@@ -4,6 +4,7 @@ CAPS_WORD_ENABLE    = yes
 KEY_OVERRIDE_ENABLE = yes
 MOUSEKEY_ENABLE     = yes
 EXTRAKEY_ENABLE     = yes
+DEFERRED_EXEC_ENABLE = yes  # mouse jiggler
 
 # Static keymap: 16 layers, combos and tap dances live in firmware.
 # VIA/Vial dynamic keymap would override layers from EEPROM, so keep them off.
