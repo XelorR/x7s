@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include QMK_KEYBOARD_H
+#include "jiggler.h"
 
 // 3x5 + 3 thumbs per side (x7s has 2 unused matrix slots on each side of the bottom row)
 #ifndef LAYOUT_split_3x5_3
@@ -58,7 +59,7 @@ enum custom_keycodes {
     TO_RU_EXTRA,          // RU + default EXTRA
     CW_RU,                // Caps Word that treats ;'[],.` as letters
     GAME_EXIT,            // leave GAME back to the previous alpha layer
-    JIGGLE,               // Getreuer's mouse jiggler: tap to start, any key stops
+    JIGGLE,               // mouse jiggler (jiggler.c): tap to start, any key stops
 };
 
 #define LANG_US_CHORD LCTL(LSFT(KC_8))
@@ -445,45 +446,19 @@ static void send_chord(uint16_t kc) {
     unregister_code16(kc);
 }
 
-/* ---- Mouse jiggler (Pascal Getreuer, getreuer.info/posts/keyboards/mouse-jiggler) ----
- * Moves the pointer in a tiny circle every 16 ms. Any key press stops it.
- */
-static deferred_token g_jiggler_token = INVALID_DEFERRED_TOKEN;
-static report_mouse_t g_jiggler_report = {0};
-
-static uint32_t jiggler_callback(uint32_t trigger_time, void *cb_arg) {
-    // Deltas for a circle of radius ~4 px, 32 phases
-    static const int8_t deltas[32] = {
-        0, -1, -2, -2, -3, -3, -4, -4, -4, -4, -3, -3, -2, -2, -1, 0,
-        0, 1, 2, 2, 3, 3, 4, 4, 4, 4, 3, 3, 2, 2, 1, 0};
-    static uint8_t phase = 0;
-    g_jiggler_report.x   = deltas[phase];
-    g_jiggler_report.y   = deltas[(phase + 8) & 31];
-    phase                = (phase + 1) & 31;
-    host_mouse_send(&g_jiggler_report);
-    return 16; // ms until next step
-}
-
-static void jiggler_stop(void) {
-    cancel_deferred_exec(g_jiggler_token);
-    g_jiggler_token  = INVALID_DEFERRED_TOKEN;
-    g_jiggler_report = (report_mouse_t){0};
-    host_mouse_send(&g_jiggler_report);
-}
-
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     bool pressed = record->event.pressed;
 
     // Any key press stops the jiggler (the key itself is still processed,
     // except JIGGLE, which then acts as a toggle-off)
-    if (g_jiggler_token != INVALID_DEFERRED_TOKEN && pressed) {
+    if (pressed && jiggler_is_active()) {
         jiggler_stop();
         if (keycode == JIGGLE) return false;
     }
 
     switch (keycode) {
         case JIGGLE:
-            if (pressed) g_jiggler_token = defer_exec(1, jiggler_callback, NULL);
+            if (pressed) jiggler_start();
             return false;
         case LANG_US:
             if (pressed) send_chord(LANG_US_CHORD);

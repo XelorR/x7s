@@ -55,7 +55,13 @@ OS hotkeys assumed: `Ctrl+Shift+8` → US, `Ctrl+Shift+7` → RU.
 
 ## Mouse jiggler
 
-`JIGGLE` on MOUSE (right hand, home row, inner column = qwerty-H) starts
-Pascal Getreuer's mouse jiggler: the pointer moves in a tiny circle every 16 ms.
+`JIGGLE` on MOUSE (right hand, home row, inner column = qwerty-H) starts the jiggler.
 Any key press stops it (pressing `JIGGLE` again just stops it).
-Requires `DEFERRED_EXEC_ENABLE = yes` (set in `rules.mk`).
+It lives in a standalone module (`jiggler.c` / `jiggler.h`) that can be dropped
+into any QMK keymap — see the header of `jiggler.h`.
+
+* Every 15 s the pointer moves 1 px right, 15 s later 1 px back left. The cursor
+  looks still, so an external mouse can be used while the jiggler runs.
+* While active, the RGB LEDs cycle through all hues. On stop, the previous RGB
+  state (on/off, mode, HSV, speed) is restored exactly; EEPROM is not touched.
+* Requires `DEFERRED_EXEC_ENABLE = yes` and `SRC += jiggler.c` (set in `rules.mk`).
