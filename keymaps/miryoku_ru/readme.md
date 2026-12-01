@@ -15,12 +15,12 @@ OS hotkeys assumed: `Ctrl+Shift+8` → US, `Ctrl+Shift+7` → RU.
 | 1 | EXTRA | Plain QWERTY with `;` in place (Ж), same HRM / LT positions as BASE |
 | 2 | TAP | Colemak, no tap-hold |
 | 3 | GAME | Default layer, entered by double-tapping `gam` |
-| 4 | SHORTCUT | Copy of BASE. Turns on automatically while Ctrl, Alt or Gui (held or one-shot) is active on EXTRA |
-| 5 | BUTTON | Miryoku |
-| 6 | NAV | Miryoku + OSM mods, `gam`, extra Del |
+| 4 | SHORTCUT | Copy of BASE. Turns on automatically while Ctrl, Alt or Gui is held on EXTRA |
+| 5 | BUTTON | Colemak positions with Ctrl (`^a ^r ^s ^t`…) for one-handed shortcuts; exceptions below. Thumbs: mouse buttons |
+| 6 | NAV | Miryoku, `gam`, extra Del |
 | 7 | NAV_E | Overlay for NAV+EXTRA: `CW_RU` instead of `CW_TOGG` |
-| 8 | MOUSE | Miryoku + OSM mods, `gam`, extra Del, `JIGGLE` on qwerty-H position |
-| 9 | MEDIA | Miryoku + OSM mods, `gam`, extra Del |
+| 8 | MOUSE | Miryoku, `gam`, extra Del, `JIGGLE` on qwerty-H position |
+| 9 | MEDIA | Miryoku, `gam`, extra Del |
 | 10 | NUM | Miryoku + `gam`, extra Del |
 | 11 | NUM_E | Overlay for NUM+EXTRA: `;` → `$` (Shift+4 = `;` in RU) |
 | 12 | SYM | Miryoku + `gam`, extra Del |
@@ -48,10 +48,20 @@ OS hotkeys assumed: `Ctrl+Shift+8` → US, `Ctrl+Shift+7` → RU.
 * Tapping term: index 130, middle/ring/AltGr 160, pinky/BUTTON 180, thumbs 150.
 * Flow Tap: index 120 (0 after a thumb key), middle 140, ring/pinky 150, thumbs 0.
 * Quick Tap 0. Retro tapping only for home-row mods, with an F18 neutralizer for lone Alt/Win.
-* One-shot mods time out after 5 s.
-* Nav/Mouse/Media thumb becomes hold immediately when an OSM of that layer is
-  pressed (only after a 150 ms typing pause), so `Nav, Win, release Nav, release Win`
-  works even when the thumb is released first.
+* No one-shot mods (`NO_ACTION_ONESHOT`): NAV / MOUSE / MEDIA have plain held mods.
+
+## BUTTON layer
+
+Hold Z or `/` (either hand), then press a key at its Colemak position: every letter
+is sent with Ctrl. Keycodes are Colemak, so shortcuts land on the same physical keys
+in BASE and EXTRA (same idea as SHORTCUT). Exceptions:
+
+| Position | Instead of | Sends |
+|----------|------------|-------|
+| q | `^q` | `Alt+F4` |
+| c | `^c` | `Ctrl+Ins` |
+| v | `^v` | `Shift+Ins` |
+| `'` (top right) | `^'` | My Computer (`KC_MYCM`) |
 
 ## Mouse jiggler
 

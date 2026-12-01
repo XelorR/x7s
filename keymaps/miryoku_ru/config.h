@@ -32,11 +32,10 @@
 #define DUMMY_MOD_NEUTRALIZER_KEYCODE KC_F18
 #define MODS_TO_NEUTRALIZE { MOD_BIT(KC_LEFT_ALT), MOD_BIT(KC_LEFT_GUI) }
 
-/* ---------------- One-shot mods (nav / mouse / media) ---------------- */
+/* ---------------- One-shot ---------------- */
 
-// Finite timeout instead of "infinite sticky" behaviour
-#undef ONESHOT_TIMEOUT
-#define ONESHOT_TIMEOUT 5000
+// No one-shot mods / layers in this keymap
+#define NO_ACTION_ONESHOT
 
 /* ---------------- Combos ---------------- */
 

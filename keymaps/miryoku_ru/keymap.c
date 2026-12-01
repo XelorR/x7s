@@ -75,11 +75,10 @@ enum custom_keycodes {
 #define U_PST S(KC_INS)
 #define U_RDO C(KC_Y)
 
-// One-shot mods for one-handed shortcuts on nav / mouse / media
-#define OS_GUI OSM(MOD_LGUI)
-#define OS_ALT OSM(MOD_LALT)
-#define OS_CTL OSM(MOD_LCTL)
-#define OS_SFT OSM(MOD_LSFT)
+// BUTTON layer: one-handed Ctrl shortcuts by Colemak positions.
+// Exceptions: Ctrl+C -> Ctrl+Ins, Ctrl+V -> Shift+Ins, Ctrl+Q -> Alt+F4,
+// Ctrl+' -> My Computer.
+#define U_CLOSE A(KC_F4)
 
 /* ========================================================================== */
 /* Tap dances (Miryoku: double tap to lock default layer / reset)             */
@@ -146,18 +145,20 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         KC_LCTL, KC_Z,    KC_X,    KC_C,    KC_V,       U_NA,    U_NA,    U_NA,    U_NA,    KC_RCTL,
                           KC_LALT, KC_SPC,  MO(U_GMFN), KC_ENT,  KC_SPC,  MO(U_FUN)),
 
-    // Switched on automatically while Ctrl / Alt / Gui (held or one-shot) is active on EXTRA
+    // Switched on automatically while Ctrl / Alt / Gui is held on EXTRA
     [U_SHORTCUT] = LAYER_BASE,
 
+    // Colemak positions, every letter with Ctrl (same in BASE and EXTRA: keycodes are
+    // Colemak, i.e. the same physical shortcuts as the SHORTCUT layer)
     [U_BUTTON] = X7S_LAYOUT(
-        U_UND,   U_CUT,   U_CPY,   U_PST,   U_RDO,      U_RDO,   U_PST,   U_CPY,   U_CUT,   U_UND,
-        KC_LGUI, KC_LALT, KC_LCTL, KC_LSFT, U_NA,       U_NA,    KC_LSFT, KC_LCTL, KC_LALT, KC_LGUI,
-        U_UND,   U_CUT,   U_CPY,   U_PST,   U_RDO,      U_RDO,   U_PST,   U_CPY,   U_CUT,   U_UND,
+        U_CLOSE, C(KC_W), C(KC_F), C(KC_P), C(KC_G),    C(KC_J), C(KC_L), C(KC_U), C(KC_Y), KC_MYCM,
+        C(KC_A), C(KC_R), C(KC_S), C(KC_T), C(KC_D),    C(KC_H), C(KC_N), C(KC_E), C(KC_I), C(KC_O),
+        C(KC_Z), C(KC_X), U_CPY,   U_PST,   C(KC_B),    C(KC_K), C(KC_M), C(KC_COMM), C(KC_DOT), C(KC_SLSH),
                           MS_BTN3, MS_BTN1, MS_BTN2,    MS_BTN2, MS_BTN1, MS_BTN3),
 
     [U_NAV] = X7S_LAYOUT(
         TD_BOOT, TD_TAP,  TD_EXTR, TD_BASE, U_NA,       U_RDO,   U_PST,   U_CPY,   U_CUT,   U_UND,
-        OS_GUI,  OS_ALT,  OS_CTL,  OS_SFT,  TD_GAME,    CW_TOGG, KC_LEFT, KC_DOWN, KC_UP,   KC_RGHT,
+        KC_LGUI, KC_LALT, KC_LCTL, KC_LSFT, TD_GAME,    CW_TOGG, KC_LEFT, KC_DOWN, KC_UP,   KC_RGHT,
         KC_DEL,  KC_ALGR, TD_NUM,  TD_NAV,  U_NA,       KC_INS,  KC_HOME, KC_PGDN, KC_PGUP, KC_END,
                           U_NA,    U_NA,    U_NA,       KC_ENT,  KC_BSPC, KC_DEL),
 
@@ -169,13 +170,13 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [U_MOUSE] = X7S_LAYOUT(
         TD_BOOT, TD_TAP,  TD_EXTR, TD_BASE, U_NA,       U_RDO,   U_PST,   U_CPY,   U_CUT,   U_UND,
-        OS_GUI,  OS_ALT,  OS_CTL,  OS_SFT,  TD_GAME,    JIGGLE,  MS_LEFT, MS_DOWN, MS_UP,   MS_RGHT,
+        KC_LGUI, KC_LALT, KC_LCTL, KC_LSFT, TD_GAME,    JIGGLE,  MS_LEFT, MS_DOWN, MS_UP,   MS_RGHT,
         KC_DEL,  KC_ALGR, TD_SYM,  TD_MOUS, U_NA,       U_NU,    MS_WHLL, MS_WHLD, MS_WHLU, MS_WHLR,
                           U_NA,    U_NA,    U_NA,       MS_BTN2, MS_BTN1, MS_BTN3),
 
     [U_MEDIA] = X7S_LAYOUT(
         TD_BOOT, TD_TAP,  TD_EXTR, TD_BASE, U_NA,       UG_TOGG, UG_NEXT, UG_HUEU, UG_SATU, UG_VALU,
-        OS_GUI,  OS_ALT,  OS_CTL,  OS_SFT,  TD_GAME,    U_NU,    KC_MPRV, KC_VOLD, KC_VOLU, KC_MNXT,
+        KC_LGUI, KC_LALT, KC_LCTL, KC_LSFT, TD_GAME,    U_NU,    KC_MPRV, KC_VOLD, KC_VOLU, KC_MNXT,
         KC_DEL,  KC_ALGR, TD_FUN,  TD_MEDI, U_NA,       U_NU,    U_NU,    U_NU,    U_NU,    U_NU,
                           U_NA,    U_NA,    U_NA,       KC_MSTP, KC_MPLY, KC_MUTE),
 
@@ -262,7 +263,7 @@ layer_state_t layer_state_set_user(layer_state_t state) {
 }
 
 static void update_shortcut_layer(void) {
-    uint8_t mods = get_mods() | get_oneshot_mods();
+    uint8_t mods = get_mods();
     bool    want = extra_is_default() && (mods & SHORTCUT_MODS);
     if (want != layer_state_is(U_SHORTCUT)) {
         if (want) {
@@ -287,10 +288,6 @@ void keyboard_post_init_user(void) {
 // Mod-tap hold is processed before the buffered letter, so the letter already
 // resolves on SHORTCUT (= BASE positions).
 void post_process_record_user(uint16_t keycode, keyrecord_t *record) {
-    update_shortcut_layer();
-}
-
-void oneshot_mods_changed_user(uint8_t mods) {
     update_shortcut_layer();
 }
 
@@ -569,61 +566,9 @@ uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
     }
 }
 
-/* ---- Thumb layer + OSM ---------------------------------------------------
- * Problem: Nav(hold) -> OSM tap -> Nav released BEFORE the OSM key.
- * That is not a nested tap, so Permissive Hold does not fire; if it all
- * happens inside the thumb tapping term, the thumb resolves as tap (Space)
- * and the OSM position is read from the alpha layer (A / R / S / T).
- * Fix: while a layer-thumb is undecided, if the pressed key is an OSM on
- * that thumb's layer, settle the thumb as hold right away.
- * Guard against typing rolls ("space -> next letter"): only when the thumb
- * was pressed after a typing pause of THUMB_OSM_IDLE_MS.
- */
-#define THUMB_OSM_IDLE_MS 150
-
-static keypos_t g_thumb_pos;
-static uint8_t  g_thumb_layer = 0xFF; // 0xFF = no undecided layer-thumb tracked
-static bool     g_thumb_idle  = false;
-static bool     g_thumb_force = false;
-static uint16_t g_last_press  = 0;
-
-bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
-    if (!IS_KEYEVENT(record->event)) return true;
-    keypos_t pos = record->event.key;
-
-    if (record->event.pressed) {
-        uint16_t now  = record->event.time;
-        bool     idle = TIMER_DIFF_16(now, g_last_press) >= THUMB_OSM_IDLE_MS;
-        g_last_press  = now;
-
-        if (kind_of(keycode) == F_THUMB) {
-            uint8_t l = QK_LAYER_TAP_GET_LAYER(keycode);
-            if (l == U_NAV || l == U_MOUSE || l == U_MEDIA) {
-                g_thumb_pos   = pos;
-                g_thumb_layer = l;
-                g_thumb_idle  = idle;
-                g_thumb_force = false;
-            }
-        } else if (g_thumb_layer != 0xFF && g_thumb_idle) {
-            if (IS_QK_ONE_SHOT_MOD(keymap_key_to_keycode(g_thumb_layer, pos))) {
-                g_thumb_force = true; // consumed in get_hold_on_other_key_press()
-            }
-        }
-    } else if (g_thumb_layer != 0xFF && KEYEQ(pos, g_thumb_pos)) {
-        g_thumb_layer = 0xFF;
-        g_thumb_force = false;
-    }
-    return true;
-}
-
 // Shift: hold as soon as a key is pressed (Chordal Hold already turned same-hand into tap)
-// Nav/Mouse/Media thumb: hold as soon as an OSM of that layer is pressed (see above)
 bool get_hold_on_other_key_press(uint16_t keycode, keyrecord_t *record) {
-    if (kind_of(keycode) == F_INDEX) return true;
-    if (g_thumb_force && g_thumb_layer != 0xFF && KEYEQ(record->event.key, g_thumb_pos)) {
-        return true;
-    }
-    return false;
+    return kind_of(keycode) == F_INDEX;
 }
 
 // Retro tapping only for home-row mods
