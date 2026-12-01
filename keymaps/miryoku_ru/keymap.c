@@ -556,9 +556,61 @@ uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
     }
 }
 
+/* ---- Thumb layer + OSM ---------------------------------------------------
+ * Problem: Nav(hold) -> OSM tap -> Nav released BEFORE the OSM key.
+ * That is not a nested tap, so Permissive Hold does not fire; if it all
+ * happens inside the thumb tapping term, the thumb resolves as tap (Space)
+ * and the OSM position is read from the alpha layer (A / R / S / T).
+ * Fix: while a layer-thumb is undecided, if the pressed key is an OSM on
+ * that thumb's layer, settle the thumb as hold right away.
+ * Guard against typing rolls ("space -> next letter"): only when the thumb
+ * was pressed after a typing pause of THUMB_OSM_IDLE_MS.
+ */
+#define THUMB_OSM_IDLE_MS 150
+
+static keypos_t g_thumb_pos;
+static uint8_t  g_thumb_layer = 0xFF; // 0xFF = no undecided layer-thumb tracked
+static bool     g_thumb_idle  = false;
+static bool     g_thumb_force = false;
+static uint16_t g_last_press  = 0;
+
+bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
+    if (!IS_KEYEVENT(record->event)) return true;
+    keypos_t pos = record->event.key;
+
+    if (record->event.pressed) {
+        uint16_t now  = record->event.time;
+        bool     idle = TIMER_DIFF_16(now, g_last_press) >= THUMB_OSM_IDLE_MS;
+        g_last_press  = now;
+
+        if (kind_of(keycode) == F_THUMB) {
+            uint8_t l = QK_LAYER_TAP_GET_LAYER(keycode);
+            if (l == U_NAV || l == U_MOUSE || l == U_MEDIA) {
+                g_thumb_pos   = pos;
+                g_thumb_layer = l;
+                g_thumb_idle  = idle;
+                g_thumb_force = false;
+            }
+        } else if (g_thumb_layer != 0xFF && g_thumb_idle) {
+            if (IS_QK_ONE_SHOT_MOD(keymap_key_to_keycode(g_thumb_layer, pos))) {
+                g_thumb_force = true; // consumed in get_hold_on_other_key_press()
+            }
+        }
+    } else if (g_thumb_layer != 0xFF && KEYEQ(pos, g_thumb_pos)) {
+        g_thumb_layer = 0xFF;
+        g_thumb_force = false;
+    }
+    return true;
+}
+
 // Shift: hold as soon as a key is pressed (Chordal Hold already turned same-hand into tap)
+// Nav/Mouse/Media thumb: hold as soon as an OSM of that layer is pressed (see above)
 bool get_hold_on_other_key_press(uint16_t keycode, keyrecord_t *record) {
-    return kind_of(keycode) == F_INDEX;
+    if (kind_of(keycode) == F_INDEX) return true;
+    if (g_thumb_force && g_thumb_layer != 0xFF && KEYEQ(record->event.key, g_thumb_pos)) {
+        return true;
+    }
+    return false;
 }
 
 // Retro tapping only for home-row mods

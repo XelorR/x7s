@@ -49,3 +49,6 @@ OS hotkeys assumed: `Ctrl+Shift+8` → US, `Ctrl+Shift+7` → RU.
 * Flow Tap: index 120 (0 after a thumb key), middle 140, ring/pinky 150, thumbs 0.
 * Quick Tap 0. Retro tapping only for home-row mods, with an F18 neutralizer for lone Alt/Win.
 * One-shot mods time out after 5 s.
+* Nav/Mouse/Media thumb becomes hold immediately when an OSM of that layer is
+  pressed (only after a 150 ms typing pause), so `Nav, Win, release Nav, release Win`
+  works even when the thumb is released first.
