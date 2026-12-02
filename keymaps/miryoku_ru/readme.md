@@ -14,18 +14,18 @@ OS hotkeys assumed: `Ctrl+Shift+8` → US, `Ctrl+Shift+7` → RU.
 | 0 | BASE | Colemak (not DH), `'` instead of `;`, Miryoku HRM (GACS), LT thumbs, BUTTON on Z and / |
 | 1 | EXTRA | Plain QWERTY with `;` in place (Ж), same HRM / LT positions as BASE |
 | 2 | TAP | Colemak, no tap-hold |
-| 3 | GAME | Default layer, entered by double-tapping `gam` |
+| 3 | GAME | Default layer, entered by combo: middle fingers, top row (Colemak f+u / qwerty e+i) |
 | 4 | SHORTCUT | Copy of BASE. Turns on automatically while Ctrl, Alt or Gui is held on EXTRA |
 | 5 | BUTTON | Colemak positions with Ctrl (`^a ^r ^s ^t`…) for one-handed shortcuts; exceptions below. Thumbs: mouse buttons |
-| 6 | NAV | Miryoku, `gam`, extra Del |
+| 6 | NAV | Miryoku, extra Del |
 | 7 | NAV_E | Overlay for NAV+EXTRA: `CW_RU` instead of `CW_TOGG` |
-| 8 | MOUSE | Miryoku, `gam`, extra Del, `JIGGLE` on qwerty-H position |
-| 9 | MEDIA | Miryoku, `gam`, extra Del |
-| 10 | NUM | Miryoku + `gam`, extra Del |
+| 8 | MOUSE | Miryoku, extra Del, `JIGGLE` on qwerty-H position |
+| 9 | MEDIA | Miryoku, extra Del |
+| 10 | NUM | Miryoku, extra Del |
 | 11 | NUM_E | Overlay for NUM+EXTRA: `;` → `$` (Shift+4 = `;` in RU) |
-| 12 | SYM | Miryoku + `gam`, extra Del |
+| 12 | SYM | Miryoku, extra Del |
 | 13 | SYM_E | Overlay for SYM+EXTRA: `:` → `^` (Shift+6 = `:` in RU) |
-| 14 | FUN | Miryoku + `gam`, extra Del |
+| 14 | FUN | Miryoku, extra Del |
 | 15 | GMFN | Gaming function layer; `base*` = back to the alpha layer used before GAME |
 
 ## Combos
@@ -40,6 +40,8 @@ OS hotkeys assumed: `Ctrl+Shift+8` → US, `Ctrl+Shift+7` → RU.
 | EXTRA | i + o | `'` (э) |
 | EXTRA | m + , | `]` (ъ) |
 | EXTRA | , + . | `` ` `` (ё) |
+| BASE, TAP | f + u | GAME |
+| EXTRA | e + i | GAME |
 
 ## Tap-hold
 

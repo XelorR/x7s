@@ -58,6 +58,7 @@ enum custom_keycodes {
     TO_US_BASE,           // US + default BASE
     TO_RU_EXTRA,          // RU + default EXTRA
     CW_RU,                // Caps Word that treats ;'[],.` as letters
+    GAME_ENTER,           // go to GAME (combo on BASE / EXTRA / TAP)
     GAME_EXIT,            // leave GAME back to the previous alpha layer
     JIGGLE,               // mouse jiggler (jiggler.c): tap to start, any key stops
 };
@@ -94,7 +95,6 @@ enum {
     U_TD_U_NUM,
     U_TD_U_SYM,
     U_TD_U_FUN,
-    U_TD_GAME,
 };
 
 #define TD_BOOT TD(U_TD_BOOT)
@@ -107,7 +107,6 @@ enum {
 #define TD_NUM TD(U_TD_U_NUM)
 #define TD_SYM TD(U_TD_U_SYM)
 #define TD_FUN TD(U_TD_U_FUN)
-#define TD_GAME TD(U_TD_GAME)
 
 /* ========================================================================== */
 /* Keymap                                                                     */
@@ -158,7 +157,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [U_NAV] = X7S_LAYOUT(
         TD_BOOT, TD_TAP,  TD_EXTR, TD_BASE, U_NA,       U_RDO,   U_PST,   U_CPY,   U_CUT,   U_UND,
-        KC_LGUI, KC_LALT, KC_LCTL, KC_LSFT, TD_GAME,    CW_TOGG, KC_LEFT, KC_DOWN, KC_UP,   KC_RGHT,
+        KC_LGUI, KC_LALT, KC_LCTL, KC_LSFT, U_NA,       CW_TOGG, KC_LEFT, KC_DOWN, KC_UP,   KC_RGHT,
         KC_DEL,  KC_ALGR, TD_NUM,  TD_NAV,  U_NA,       KC_INS,  KC_HOME, KC_PGDN, KC_PGUP, KC_END,
                           U_NA,    U_NA,    U_NA,       KC_ENT,  KC_BSPC, KC_DEL),
 
@@ -170,19 +169,19 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [U_MOUSE] = X7S_LAYOUT(
         TD_BOOT, TD_TAP,  TD_EXTR, TD_BASE, U_NA,       U_RDO,   U_PST,   U_CPY,   U_CUT,   U_UND,
-        KC_LGUI, KC_LALT, KC_LCTL, KC_LSFT, TD_GAME,    JIGGLE,  MS_LEFT, MS_DOWN, MS_UP,   MS_RGHT,
+        KC_LGUI, KC_LALT, KC_LCTL, KC_LSFT, U_NA,       JIGGLE,  MS_LEFT, MS_DOWN, MS_UP,   MS_RGHT,
         KC_DEL,  KC_ALGR, TD_SYM,  TD_MOUS, U_NA,       U_NU,    MS_WHLL, MS_WHLD, MS_WHLU, MS_WHLR,
                           U_NA,    U_NA,    U_NA,       MS_BTN2, MS_BTN1, MS_BTN3),
 
     [U_MEDIA] = X7S_LAYOUT(
         TD_BOOT, TD_TAP,  TD_EXTR, TD_BASE, U_NA,       UG_TOGG, UG_NEXT, UG_HUEU, UG_SATU, UG_VALU,
-        KC_LGUI, KC_LALT, KC_LCTL, KC_LSFT, TD_GAME,    U_NU,    KC_MPRV, KC_VOLD, KC_VOLU, KC_MNXT,
+        KC_LGUI, KC_LALT, KC_LCTL, KC_LSFT, U_NA,       U_NU,    KC_MPRV, KC_VOLD, KC_VOLU, KC_MNXT,
         KC_DEL,  KC_ALGR, TD_FUN,  TD_MEDI, U_NA,       U_NU,    U_NU,    U_NU,    U_NU,    U_NU,
                           U_NA,    U_NA,    U_NA,       KC_MSTP, KC_MPLY, KC_MUTE),
 
     [U_NUM] = X7S_LAYOUT(
         KC_LBRC, KC_7,    KC_8,    KC_9,    KC_RBRC,    U_NA,    TD_BASE, TD_EXTR, TD_TAP,  TD_BOOT,
-        KC_SCLN, KC_4,    KC_5,    KC_6,    KC_EQL,     TD_GAME, KC_LSFT, KC_LCTL, KC_LALT, KC_LGUI,
+        KC_SCLN, KC_4,    KC_5,    KC_6,    KC_EQL,     U_NA,    KC_LSFT, KC_LCTL, KC_LALT, KC_LGUI,
         KC_GRV,  KC_1,    KC_2,    KC_3,    KC_BSLS,    U_NA,    TD_NUM,  TD_NAV,  KC_ALGR, KC_DEL,
                           KC_DOT,  KC_0,    KC_MINS,    U_NA,    U_NA,    U_NA),
 
@@ -195,7 +194,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [U_SYM] = X7S_LAYOUT(
         KC_LCBR, KC_AMPR, KC_ASTR, KC_LPRN, KC_RCBR,    U_NA,    TD_BASE, TD_EXTR, TD_TAP,  TD_BOOT,
-        KC_COLN, KC_DLR,  KC_PERC, KC_CIRC, KC_PLUS,    TD_GAME, KC_LSFT, KC_LCTL, KC_LALT, KC_LGUI,
+        KC_COLN, KC_DLR,  KC_PERC, KC_CIRC, KC_PLUS,    U_NA,    KC_LSFT, KC_LCTL, KC_LALT, KC_LGUI,
         KC_TILD, KC_EXLM, KC_AT,   KC_HASH, KC_PIPE,    U_NA,    TD_SYM,  TD_MOUS, KC_ALGR, KC_DEL,
                           KC_LPRN, KC_RPRN, KC_UNDS,    U_NA,    U_NA,    U_NA),
 
@@ -208,7 +207,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [U_FUN] = X7S_LAYOUT(
         KC_F12,  KC_F7,   KC_F8,   KC_F9,   KC_PSCR,    U_NA,    TD_BASE, TD_EXTR, TD_TAP,  TD_BOOT,
-        KC_F11,  KC_F4,   KC_F5,   KC_F6,   KC_SCRL,    TD_GAME, KC_LSFT, KC_LCTL, KC_LALT, KC_LGUI,
+        KC_F11,  KC_F4,   KC_F5,   KC_F6,   KC_SCRL,    U_NA,    KC_LSFT, KC_LCTL, KC_LALT, KC_LGUI,
         KC_F10,  KC_F1,   KC_F2,   KC_F3,   KC_PAUS,    U_NA,    TD_FUN,  TD_MEDI, KC_ALGR, KC_DEL,
                           KC_APP,  KC_SPC,  KC_TAB,     U_NA,    U_NA,    U_NA),
 
@@ -320,14 +319,6 @@ U_TD_LAYER_FN(U_NUM)
 U_TD_LAYER_FN(U_SYM)
 U_TD_LAYER_FN(U_FUN)
 
-static void u_td_fn_game(tap_dance_state_t *state, void *user_data) {
-    if (state->count != 2) return;
-    if (g_default_layer != U_GAME) {
-        g_pre_game_layer = (g_default_layer == U_EXTRA || g_default_layer == U_TAP) ? g_default_layer : U_BASE;
-    }
-    set_default(U_GAME);
-}
-
 tap_dance_action_t tap_dance_actions[] = {
     [U_TD_BOOT]    = ACTION_TAP_DANCE_FN(u_td_fn_boot),
     [U_TD_U_BASE]  = ACTION_TAP_DANCE_FN(u_td_fn_U_BASE),
@@ -339,7 +330,6 @@ tap_dance_action_t tap_dance_actions[] = {
     [U_TD_U_NUM]   = ACTION_TAP_DANCE_FN(u_td_fn_U_NUM),
     [U_TD_U_SYM]   = ACTION_TAP_DANCE_FN(u_td_fn_U_SYM),
     [U_TD_U_FUN]   = ACTION_TAP_DANCE_FN(u_td_fn_U_FUN),
-    [U_TD_GAME]    = ACTION_TAP_DANCE_FN(u_td_fn_game),
 };
 
 /* ========================================================================== */
@@ -356,6 +346,9 @@ enum combo_events {
     CB_E_QUOT,
     CB_E_RBRC,
     CB_E_GRV,
+    // BASE / TAP (Colemak f+u) and EXTRA (qwerty e+i): middle fingers, top row
+    CB_GAME_CM,
+    CB_GAME_QW,
 };
 
 const uint16_t PROGMEM cmb_b_us[]   = {KC_W, KC_P, COMBO_END};
@@ -366,6 +359,8 @@ const uint16_t PROGMEM cmb_e_lbrc[] = {KC_U, KC_I, COMBO_END};
 const uint16_t PROGMEM cmb_e_quot[] = {KC_I, KC_O, COMBO_END};
 const uint16_t PROGMEM cmb_e_rbrc[] = {KC_M, KC_COMM, COMBO_END};
 const uint16_t PROGMEM cmb_e_grv[]  = {KC_COMM, ALGR_T(KC_DOT), COMBO_END};
+const uint16_t PROGMEM cmb_game_cm[] = {KC_F, KC_U, COMBO_END};
+const uint16_t PROGMEM cmb_game_qw[] = {KC_E, KC_I, COMBO_END};
 
 combo_t key_combos[] = {
     [CB_B_US]   = COMBO(cmb_b_us, LANG_US),
@@ -376,6 +371,8 @@ combo_t key_combos[] = {
     [CB_E_QUOT] = COMBO(cmb_e_quot, KC_QUOT), // э
     [CB_E_RBRC] = COMBO(cmb_e_rbrc, KC_RBRC), // ъ
     [CB_E_GRV]  = COMBO(cmb_e_grv, KC_GRV),   // ё
+    [CB_GAME_CM] = COMBO(cmb_game_cm, GAME_ENTER),
+    [CB_GAME_QW] = COMBO(cmb_game_qw, GAME_ENTER),
 };
 
 bool combo_should_trigger(uint16_t combo_index, combo_t *combo, uint16_t keycode, keyrecord_t *record) {
@@ -385,6 +382,10 @@ bool combo_should_trigger(uint16_t combo_index, combo_t *combo, uint16_t keycode
         case CB_B_US:
         case CB_B_RU:
             return top == U_BASE;
+        case CB_GAME_CM:
+            return top == U_BASE || top == U_TAP;
+        case CB_GAME_QW:
+            return top == U_EXTRA;
         default:
             return top == U_EXTRA;
     }
@@ -483,6 +484,12 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                     caps_word_on();
                     g_cw_ru = true;
                 }
+            }
+            return false;
+        case GAME_ENTER:
+            if (pressed) {
+                g_pre_game_layer = g_default_layer; // BASE / EXTRA / TAP (combo is limited to these)
+                set_default(U_GAME);
             }
             return false;
         case GAME_EXIT:
