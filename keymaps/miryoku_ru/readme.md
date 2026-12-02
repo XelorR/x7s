@@ -22,7 +22,7 @@ OS hotkeys assumed: `Ctrl+Shift+8` → US, `Ctrl+Shift+7` → RU.
 | 8 | MOUSE | Miryoku, extra Del, `JIGGLE` on qwerty-H position |
 | 9 | MEDIA | Miryoku, extra Del |
 | 10 | NUM | Miryoku, extra Del |
-| 11 | NUM_E | Overlay for NUM+EXTRA: `;` → `$` (Shift+4 = `;` in RU) |
+| 11 | NUM_E | Overlay for NUM+EXTRA: `;` → `$` (Shift+4 = `;` in RU) + `.` → `/` (ru dot)|
 | 12 | SYM | Miryoku, extra Del |
 | 13 | SYM_E | Overlay for SYM+EXTRA: `:` → `^` (Shift+6 = `:` in RU) |
 | 14 | FUN | Miryoku, extra Del |
