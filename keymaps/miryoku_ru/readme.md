@@ -11,12 +11,12 @@ OS hotkeys assumed: `Ctrl+Shift+8` → US, `Ctrl+Shift+7` → RU.
 
 | # | Layer | Notes |
 |---|-------|-------|
-| 0 | BASE | Colemak (not DH), `'` instead of `;`, Miryoku HRM (GACS), LT thumbs, BUTTON on Z and / |
+| 0 | BASE | Colemak-DH, `'` instead of `;`, Miryoku HRM (GACS), LT thumbs, BUTTON on Z and / |
 | 1 | EXTRA | Plain QWERTY with `;` in place (Ж), same HRM / LT positions as BASE |
-| 2 | TAP | Colemak, no tap-hold |
-| 3 | GAME | Default layer, entered by combo: middle fingers, top row (Colemak f+u / qwerty e+i) |
+| 2 | TAP | Colemak-DH, no tap-hold |
+| 3 | GAME | Default layer, entered by combo: middle fingers, top row (Colemak-DH f+u / qwerty e+i) |
 | 4 | SHORTCUT | Copy of BASE. Turns on automatically while Ctrl, Alt or Gui is held on EXTRA |
-| 5 | BUTTON | Colemak positions with Ctrl (`^a ^r ^s ^t`…) for one-handed shortcuts; exceptions below. Thumbs: mouse buttons |
+| 5 | BUTTON | Miryoku default: undo / cut / copy / paste / redo and home-row mods, mirrored on both halves. Thumbs: mouse buttons |
 | 6 | NAV | Miryoku, extra Del |
 | 7 | NAV_E | Overlay for NAV+EXTRA: `CW_RU` instead of `CW_TOGG` |
 | 8 | MOUSE | Miryoku, extra Del, `JIGGLE` on qwerty-H position |
@@ -45,25 +45,12 @@ OS hotkeys assumed: `Ctrl+Shift+8` → US, `Ctrl+Shift+7` → RU.
 
 ## Tap-hold
 
-* Chordal Hold: same hand → tap; thumbs and BUTTON layer-taps are `*`.
+* Chordal Hold: same hand → tap; thumbs are `*`. BUTTON layer-taps are `L` (Z) and `R` (`/`): the layer is entered from the opposite hand.
 * Shift (index): Hold On Other Key Press. Other mods and thumbs: Permissive Hold.
 * Tapping term: index 130, middle/ring/AltGr 160, pinky/BUTTON 180, thumbs 150.
 * Flow Tap: index 120 (0 after a thumb key), middle 140, ring/pinky 150, thumbs 0.
 * Quick Tap 0. Retro tapping only for home-row mods, with an F18 neutralizer for lone Alt/Win.
 * No one-shot mods (`NO_ACTION_ONESHOT`): NAV / MOUSE / MEDIA have plain held mods.
-
-## BUTTON layer
-
-Hold Z or `/` (either hand), then press a key at its Colemak position: every letter
-is sent with Ctrl. Keycodes are Colemak, so shortcuts land on the same physical keys
-in BASE and EXTRA (same idea as SHORTCUT). Exceptions:
-
-| Position | Instead of | Sends |
-|----------|------------|-------|
-| q | `^q` | `Alt+F4` |
-| c | `^c` | `Ctrl+Ins` |
-| v | `^v` | `Shift+Ins` |
-| `'` (top right) | `^'` | My Computer (`KC_MYCM`) |
 
 ## Mouse jiggler
 

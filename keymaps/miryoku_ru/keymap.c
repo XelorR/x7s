@@ -1,5 +1,5 @@
 // Miryoku-RU keymap for X.Tips X7S
-// Miryoku (Colemak, ' instead of ;) + QWERTY "extra" for ЙЦУКЕН,
+// Miryoku (Colemak-DH, ' instead of ;) + QWERTY "extra" for ЙЦУКЕН,
 // shortcuts by base positions, HRM with Chordal Hold / Flow Tap, gaming layers.
 // SPDX-License-Identifier: GPL-2.0-or-later
 
@@ -29,9 +29,9 @@
 // GAME is a default layer, so it must sit below FUN / GMFN.
 // SHORTCUT must be above EXTRA but below every momentary layer.
 enum layers {
-    U_BASE,     // Colemak + HRM (OS: US)
+    U_BASE,     // Colemak-DH + HRM (OS: US)
     U_EXTRA,    // QWERTY + HRM (OS: RU -> ЙЦУКЕН)
-    U_TAP,      // Colemak, no tap-hold
+    U_TAP,      // Colemak-DH, no tap-hold
     U_GAME,     // gaming (default layer)
     U_SHORTCUT, // copy of BASE, auto-on while Ctrl/Alt/Gui is active on EXTRA
     U_BUTTON,
@@ -76,11 +76,6 @@ enum custom_keycodes {
 #define U_PST S(KC_INS)
 #define U_RDO C(KC_Y)
 
-// BUTTON layer: one-handed Ctrl shortcuts by Colemak positions.
-// Exceptions: Ctrl+C -> Ctrl+Ins, Ctrl+V -> Shift+Ins, Ctrl+Q -> Alt+F4,
-// Ctrl+' -> My Computer.
-#define U_CLOSE A(KC_F4)
-
 /* ========================================================================== */
 /* Tap dances (Miryoku: double tap to lock default layer / reset)             */
 /* ========================================================================== */
@@ -114,11 +109,11 @@ enum {
 #define THUMBS_HOLD \
     LT(U_MEDIA, KC_ESC), LT(U_NAV, KC_SPC), LT(U_MOUSE, KC_TAB), LT(U_SYM, KC_ENT), LT(U_NUM, KC_BSPC), LT(U_FUN, KC_DEL)
 
-// Colemak (not DH), ' instead of ; — used for BASE and SHORTCUT
+// Colemak-DH, ' instead of ; — used for BASE and SHORTCUT
 #define LAYER_BASE X7S_LAYOUT( \
-    KC_Q,               KC_W,          KC_F,          KC_P,          KC_G,     KC_J,     KC_L,          KC_U,          KC_Y,           KC_QUOT, \
-    LGUI_T(KC_A),       LALT_T(KC_R),  LCTL_T(KC_S),  LSFT_T(KC_T),  KC_D,     KC_H,     LSFT_T(KC_N),  LCTL_T(KC_E),  LALT_T(KC_I),   LGUI_T(KC_O), \
-    LT(U_BUTTON, KC_Z), ALGR_T(KC_X),  KC_C,          KC_V,          KC_B,     KC_K,     KC_M,          KC_COMM,       ALGR_T(KC_DOT), LT(U_BUTTON, KC_SLSH), \
+    KC_Q,               KC_W,          KC_F,          KC_P,          KC_B,     KC_J,     KC_L,          KC_U,          KC_Y,           KC_QUOT, \
+    LGUI_T(KC_A),       LALT_T(KC_R),  LCTL_T(KC_S),  LSFT_T(KC_T),  KC_G,     KC_M,     LSFT_T(KC_N),  LCTL_T(KC_E),  LALT_T(KC_I),   LGUI_T(KC_O), \
+    LT(U_BUTTON, KC_Z), ALGR_T(KC_X),  KC_C,          KC_D,          KC_V,     KC_K,     KC_H,          KC_COMM,       ALGR_T(KC_DOT), LT(U_BUTTON, KC_SLSH), \
     THUMBS_HOLD)
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
@@ -133,9 +128,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         THUMBS_HOLD),
 
     [U_TAP] = X7S_LAYOUT(
-        KC_Q,    KC_W,    KC_F,    KC_P,    KC_G,       KC_J,    KC_L,    KC_U,    KC_Y,    KC_QUOT,
-        KC_A,    KC_R,    KC_S,    KC_T,    KC_D,       KC_H,    KC_N,    KC_E,    KC_I,    KC_O,
-        KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,       KC_K,    KC_M,    KC_COMM, KC_DOT,  KC_SLSH,
+        KC_Q,    KC_W,    KC_F,    KC_P,    KC_B,       KC_J,    KC_L,    KC_U,    KC_Y,    KC_QUOT,
+        KC_A,    KC_R,    KC_S,    KC_T,    KC_G,       KC_M,    KC_N,    KC_E,    KC_I,    KC_O,
+        KC_Z,    KC_X,    KC_C,    KC_D,    KC_V,       KC_K,    KC_H,    KC_COMM, KC_DOT,  KC_SLSH,
                           KC_ESC,  KC_SPC,  KC_TAB,     KC_ENT,  KC_BSPC, KC_DEL),
 
     [U_GAME] = X7S_LAYOUT(
@@ -147,12 +142,12 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     // Switched on automatically while Ctrl / Alt / Gui is held on EXTRA
     [U_SHORTCUT] = LAYER_BASE,
 
-    // Colemak positions, every letter with Ctrl (same in BASE and EXTRA: keycodes are
-    // Colemak, i.e. the same physical shortcuts as the SHORTCUT layer)
+    // Miryoku default: undo / cut / copy / paste / redo (mirrored on both halves,
+    // so hold Z or / and press with the opposite hand), mods on the home row
     [U_BUTTON] = X7S_LAYOUT(
-        U_CLOSE, C(KC_W), C(KC_F), C(KC_P), C(KC_G),    C(KC_J), C(KC_L), C(KC_U), C(KC_Y), KC_MYCM,
-        C(KC_A), C(KC_R), C(KC_S), C(KC_T), C(KC_D),    C(KC_H), C(KC_N), C(KC_E), C(KC_I), C(KC_O),
-        C(KC_Z), C(KC_X), U_CPY,   U_PST,   C(KC_B),    C(KC_K), C(KC_M), C(KC_COMM), C(KC_DOT), C(KC_SLSH),
+        U_UND,   U_CUT,   U_CPY,   U_PST,   U_RDO,      U_RDO,   U_PST,   U_CPY,   U_CUT,   U_UND,
+        KC_LGUI, KC_LALT, KC_LCTL, KC_LSFT, U_NA,       U_NA,    KC_LSFT, KC_LCTL, KC_LALT, KC_LGUI,
+        U_UND,   U_CUT,   U_CPY,   U_PST,   U_RDO,      U_RDO,   U_PST,   U_CPY,   U_CUT,   U_UND,
                           MS_BTN3, MS_BTN1, MS_BTN2,    MS_BTN2, MS_BTN1, MS_BTN3),
 
     [U_NAV] = X7S_LAYOUT(
@@ -221,11 +216,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 /* ========================================================================== */
 /* Chordal Hold handedness                                                    */
 /* ========================================================================== */
-// '*' = either hand: thumbs (layers from any side) and the BUTTON layer-taps.
+// '*' = either hand: thumbs (layers from any side).
 const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM = X7S_LAYOUT(
     'L', 'L', 'L', 'L', 'L',    'R', 'R', 'R', 'R', 'R',
     'L', 'L', 'L', 'L', 'L',    'R', 'R', 'R', 'R', 'R',
-    '*', 'L', 'L', 'L', 'L',    'R', 'R', 'R', 'R', '*',
+    'L', 'L', 'L', 'L', 'L',    'R', 'R', 'R', 'R', 'R',
                    '*', '*', '*',    '*', '*', '*'
 );
 
@@ -346,7 +341,7 @@ enum combo_events {
     CB_E_QUOT,
     CB_E_RBRC,
     CB_E_GRV,
-    // BASE / TAP (Colemak f+u) and EXTRA (qwerty e+i): middle fingers, top row
+    // BASE / TAP (Colemak-DH f+u) and EXTRA (qwerty e+i): middle fingers, top row
     CB_GAME_CM,
     CB_GAME_QW,
 };
