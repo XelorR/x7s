@@ -50,7 +50,6 @@ OS hotkeys assumed: `Ctrl+Shift+8` → US, `Ctrl+Shift+7` → RU.
 * Tapping term: index 130, middle/ring/AltGr 160, pinky/BUTTON 180, thumbs 150.
 * Flow Tap: index 120 (0 after a thumb key), middle 140, ring/pinky 150, thumbs 0.
 * Quick Tap 0. Retro tapping only for home-row mods, with an F18 neutralizer for lone Alt/Win.
-* No one-shot mods (`NO_ACTION_ONESHOT`): NAV / MOUSE / MEDIA have plain held mods.
 
 ## Mouse jiggler
 
