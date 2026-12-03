@@ -217,6 +217,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 /* Chordal Hold handedness                                                    */
 /* ========================================================================== */
 // '*' = either hand: thumbs (layers from any side).
+// Z and / are L / R here on purpose: as the *other* key of a chord they must follow
+// the normal same-hand rule (Ctrl+Z from same-hand mod-taps stays a tap).
+// As the *held* key they are exempted in get_chordal_hold() below.
 const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM = X7S_LAYOUT(
     'L', 'L', 'L', 'L', 'L',    'R', 'R', 'R', 'R', 'R',
     'L', 'L', 'L', 'L', 'L',    'R', 'R', 'R', 'R', 'R',
@@ -625,4 +628,22 @@ uint16_t get_flow_tap_term(uint16_t keycode, keyrecord_t *record, uint16_t prev_
         default: // thumbs: layers must engage right after typing
             return 0;
     }
+}
+
+/* ========================================================================== */
+/* Chordal Hold exceptions                                                    */
+/* ========================================================================== */
+// LT(BUTTON) on Z and /:
+//  * held, then any key: Chordal Hold is bypassed, so the layer can be used
+//    with the same hand (hold Z, press the key under X/C/V/... on BUTTON).
+//    The hold itself is still decided by Permissive Hold / the tapping term,
+//    so a fast roll Z -> x is still typed as "zx".
+//  * pressed as the second key of a chord (mod-tap held, then Z): normal rule,
+//    same-hand mod-tap + Z = tap, so Ctrl+Z needs the opposite-hand Ctrl.
+bool get_chordal_hold(uint16_t tap_hold_keycode, keyrecord_t *tap_hold_record,
+                      uint16_t other_keycode, keyrecord_t *other_record) {
+    if (kind_of(tap_hold_keycode) == F_BUTTON) {
+        return true;
+    }
+    return get_chordal_hold_default(tap_hold_record, other_record);
 }

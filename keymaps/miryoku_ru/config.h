@@ -9,7 +9,8 @@
 #define TAPPING_TERM 160
 #define TAPPING_TERM_PER_KEY
 
-// Same-hand chord -> always tap (layout with L/R/* in keymap.c)
+// Same-hand chord -> always tap (layout with L/R/* in keymap.c).
+// Exception: LT(BUTTON) on Z and / as the held key, see get_chordal_hold() in keymap.c
 #define CHORDAL_HOLD
 
 // Ctrl/Alt/Gui (and thumbs): hold only when another key is tapped inside the term

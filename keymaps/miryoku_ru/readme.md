@@ -45,7 +45,7 @@ OS hotkeys assumed: `Ctrl+Shift+8` → US, `Ctrl+Shift+7` → RU.
 
 ## Tap-hold
 
-* Chordal Hold: same hand → tap; thumbs are `*`. BUTTON layer-taps are `L` (Z) and `R` (`/`): the layer is entered from the opposite hand.
+* Chordal Hold: same hand → tap; thumbs are `*`. `get_chordal_hold()` exempts the BUTTON layer-taps (Z and `/`) when they are the *held* key, so the BUTTON layer can be used with the same hand (hold Z, press a key on the left half). When Z / `/` is the *second* key of a chord, the normal rule applies: same-hand mod-tap + Z = tap, so Ctrl+Z needs the opposite-hand Ctrl.
 * Shift (index): Hold On Other Key Press. Other mods and thumbs: Permissive Hold.
 * Tapping term: index 130, middle/ring/AltGr 160, pinky/BUTTON 180, thumbs 150.
 * Flow Tap: index 120 (0 after a thumb key), middle 140, ring/pinky 150, thumbs 0.
