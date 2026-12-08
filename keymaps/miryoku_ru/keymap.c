@@ -1,4 +1,5 @@
-// Miryoku-RU keymap for X.Tips X7S
+// Miryoku-RU keymap for X.Tips X7S — port of the reference implementation
+// (keychron/k11_max/jis_encoder/rgb/keymaps/miryoku_ru). Only the 3x5+3 core is ported.
 // Miryoku (Colemak-DH, ' instead of ;) + QWERTY "extra" for ЙЦУКЕН,
 // shortcuts by base positions, HRM with Chordal Hold / Flow Tap, gaming layers.
 // SPDX-License-Identifier: GPL-2.0-or-later
@@ -61,10 +62,19 @@ enum custom_keycodes {
     GAME_ENTER,           // go to GAME (combo on BASE / EXTRA / TAP)
     GAME_EXIT,            // leave GAME back to the previous alpha layer
     JIGGLE,               // mouse jiggler (jiggler.c): tap to start, any key stops
+    LNG_CSP,              // OS language shortcut scheme: Ctrl+Space for both US and RU
+    LNG_CSF,              // scheme: Ctrl+Shift+8 (US) / Ctrl+Shift+7 (RU), the default
+    LNG_WSP,              // scheme: Win+Space for both US and RU
 };
 
-#define LANG_US_CHORD LCTL(LSFT(KC_8))
-#define LANG_RU_CHORD LCTL(LSFT(KC_7))
+// What the OS expects for switching the input language. Selected on MEDIA (left index
+// column: T / G / B positions). Kept in RAM only, so every power-up starts with the
+// default Ctrl+Shift+8 / Ctrl+Shift+7 configured on the main machines.
+typedef enum {
+    LANG_SCHEME_CTRL_SHIFT, // default: C-S-8 = US, C-S-7 = RU
+    LANG_SCHEME_CTRL_SPACE, // mobile / iPad / macOS: one toggle shortcut
+    LANG_SCHEME_WIN_SPACE,  // Windows machines with the stock toggle
+} lang_scheme_t;
 
 #define U_NA KC_NO // present but not available for use
 #define U_NU KC_NO // available but not used
@@ -168,10 +178,12 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         KC_DEL,  KC_ALGR, TD_SYM,  TD_MOUS, U_NA,       U_NU,    MS_WHLL, MS_WHLD, MS_WHLU, MS_WHLR,
                           U_NA,    U_NA,    U_NA,       MS_BTN2, MS_BTN1, MS_BTN3),
 
+    // Left index column: OS language shortcut scheme (T: Ctrl+Space, G: Ctrl+Shift+8/7
+    // default, B: Win+Space)
     [U_MEDIA] = X7S_LAYOUT(
-        TD_BOOT, TD_TAP,  TD_EXTR, TD_BASE, U_NA,       UG_TOGG, UG_NEXT, UG_HUEU, UG_SATU, UG_VALU,
-        KC_LGUI, KC_LALT, KC_LCTL, KC_LSFT, U_NA,       U_NU,    KC_MPRV, KC_VOLD, KC_VOLU, KC_MNXT,
-        KC_DEL,  KC_ALGR, TD_FUN,  TD_MEDI, U_NA,       U_NU,    U_NU,    U_NU,    U_NU,    U_NU,
+        TD_BOOT, TD_TAP,  TD_EXTR, TD_BASE, LNG_CSP,    UG_TOGG, UG_NEXT, UG_HUEU, UG_SATU, UG_VALU,
+        KC_LGUI, KC_LALT, KC_LCTL, KC_LSFT, LNG_CSF,    U_NU,    KC_MPRV, KC_VOLD, KC_VOLU, KC_MNXT,
+        KC_DEL,  KC_ALGR, TD_FUN,  TD_MEDI, LNG_WSP,    U_NU,    U_NU,    U_NU,    U_NU,    U_NU,
                           U_NA,    U_NA,    U_NA,       KC_MSTP, KC_MPLY, KC_MUTE),
 
     [U_NUM] = X7S_LAYOUT(
@@ -180,7 +192,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         KC_GRV,  KC_1,    KC_2,    KC_3,    KC_BSLS,    U_NA,    TD_NUM,  TD_NAV,  KC_ALGR, KC_DEL,
                           KC_DOT,  KC_0,    KC_MINS,    U_NA,    U_NA,    U_NA),
 
-    // RU layout: Shift+4 = ;
+    // RU layout: Shift+4 = ;  and  / = .
     [U_NUM_E] = X7S_LAYOUT(
         _______, _______, _______, _______, _______,    _______, _______, _______, _______, _______,
         KC_DLR,  _______, _______, _______, _______,    _______, _______, _______, _______, _______,
@@ -442,6 +454,22 @@ static void send_chord(uint16_t kc) {
     unregister_code16(kc);
 }
 
+static lang_scheme_t g_lang_scheme = LANG_SCHEME_CTRL_SHIFT;
+
+static void send_lang(bool ru) {
+    switch (g_lang_scheme) {
+        case LANG_SCHEME_CTRL_SPACE:
+            send_chord(LCTL(KC_SPC));
+            break;
+        case LANG_SCHEME_WIN_SPACE:
+            send_chord(LGUI(KC_SPC));
+            break;
+        default:
+            send_chord(ru ? LCTL(LSFT(KC_7)) : LCTL(LSFT(KC_8)));
+            break;
+    }
+}
+
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     bool pressed = record->event.pressed;
 
@@ -457,22 +485,31 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             if (pressed) jiggler_start();
             return false;
         case LANG_US:
-            if (pressed) send_chord(LANG_US_CHORD);
+            if (pressed) send_lang(false);
             return false;
         case LANG_RU:
-            if (pressed) send_chord(LANG_RU_CHORD);
+            if (pressed) send_lang(true);
             return false;
         case TO_US_BASE:
             if (pressed) {
-                send_chord(LANG_US_CHORD);
+                send_lang(false);
                 set_default(U_BASE);
             }
             return false;
         case TO_RU_EXTRA:
             if (pressed) {
-                send_chord(LANG_RU_CHORD);
+                send_lang(true);
                 set_default(U_EXTRA);
             }
+            return false;
+        case LNG_CSP:
+            if (pressed) g_lang_scheme = LANG_SCHEME_CTRL_SPACE;
+            return false;
+        case LNG_CSF:
+            if (pressed) g_lang_scheme = LANG_SCHEME_CTRL_SHIFT;
+            return false;
+        case LNG_WSP:
+            if (pressed) g_lang_scheme = LANG_SCHEME_WIN_SPACE;
             return false;
         case CW_RU:
             if (pressed) {

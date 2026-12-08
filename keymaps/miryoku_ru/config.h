@@ -7,7 +7,9 @@
 // Fallback term; real values per finger come from get_tapping_term() in keymap.c
 #undef TAPPING_TERM
 #define TAPPING_TERM 160
-#define TAPPING_TERM_PER_KEY
+#ifndef TAPPING_TERM_PER_KEY
+#    define TAPPING_TERM_PER_KEY
+#endif
 
 // Same-hand chord -> always tap (layout with L/R/* in keymap.c).
 // Exception: LT(BUTTON) on Z and / as the held key, see get_chordal_hold() in keymap.c
@@ -42,7 +44,9 @@
 
 #undef COMBO_TERM
 #define COMBO_TERM 50
-#define COMBO_SHOULD_TRIGGER
+#ifndef COMBO_SHOULD_TRIGGER // may already be defined in the keyboard config.h
+#    define COMBO_SHOULD_TRIGGER
+#endif
 
 /* ---------------- Mouse keys (Miryoku defaults) ---------------- */
 
@@ -57,5 +61,5 @@
 #undef MOUSEKEY_TIME_TO_MAX
 #define MOUSEKEY_TIME_TO_MAX 64
 
-// NB: keymap uses exactly 16 layers (0..15) = default 16-bit layer_state_t.
-// If you add more layers, add: #define LAYER_STATE_32BIT
+// NB: keymap uses 16 layers (0..15) = the limit of the default 16-bit layer_state_t.
+// Adding any layer requires: #define LAYER_STATE_32BIT

@@ -1,4 +1,5 @@
-// Minimal mouse jiggler for QMK, with RGB "rainbow while active" indicator.
+// Minimal mouse jiggler for QMK, with RGB "rainbow while active" indicator
+// (RGBLIGHT or RGB_MATRIX).
 // See jiggler.h for usage and options.
 // SPDX-License-Identifier: GPL-2.0-or-later
 
@@ -19,8 +20,41 @@
 #    define JIGGLER_STEP_PX 1
 #endif
 
-#if defined(RGBLIGHT_ENABLE) && !defined(JIGGLER_NO_RGB)
-#    define JIGGLER_RGB
+#if !defined(JIGGLER_NO_RGB)
+#    if defined(RGBLIGHT_ENABLE)
+#        define JIGGLER_RGB
+#        define J_IS_ENABLED rgblight_is_enabled
+#        define J_GET_MODE rgblight_get_mode
+#        define J_GET_HUE rgblight_get_hue
+#        define J_GET_SAT rgblight_get_sat
+#        define J_GET_VAL rgblight_get_val
+#        define J_GET_SPEED rgblight_get_speed
+#        define J_ENABLE rgblight_enable_noeeprom
+#        define J_DISABLE rgblight_disable_noeeprom
+#        define J_SET_MODE rgblight_mode_noeeprom
+#        define J_SET_HSV rgblight_sethsv_noeeprom
+#        define J_SET_SPEED rgblight_set_speed_noeeprom
+#        define J_MODE_STATIC RGBLIGHT_MODE_STATIC_LIGHT
+#        define J_MAX_VAL RGBLIGHT_LIMIT_VAL
+#    elif defined(RGB_MATRIX_ENABLE)
+#        define JIGGLER_RGB
+#        define J_IS_ENABLED rgb_matrix_is_enabled
+#        define J_GET_MODE rgb_matrix_get_mode
+#        define J_GET_HUE rgb_matrix_get_hue
+#        define J_GET_SAT rgb_matrix_get_sat
+#        define J_GET_VAL rgb_matrix_get_val
+#        define J_GET_SPEED rgb_matrix_get_speed
+#        define J_ENABLE rgb_matrix_enable_noeeprom
+#        define J_DISABLE rgb_matrix_disable_noeeprom
+#        define J_SET_MODE rgb_matrix_mode_noeeprom
+#        define J_SET_HSV rgb_matrix_sethsv_noeeprom
+#        define J_SET_SPEED rgb_matrix_set_speed_noeeprom
+#        define J_MODE_STATIC RGB_MATRIX_SOLID_COLOR
+#        define J_MAX_VAL RGB_MATRIX_MAXIMUM_BRIGHTNESS
+#    endif
+#endif
+
+#ifdef JIGGLER_RGB
 #    ifndef JIGGLER_RGB_STEP_MS
 #        define JIGGLER_RGB_STEP_MS 40
 #    endif
@@ -28,7 +62,7 @@
 #        define JIGGLER_RGB_SAT 255
 #    endif
 #    ifndef JIGGLER_RGB_VAL
-#        define JIGGLER_RGB_VAL RGBLIGHT_LIMIT_VAL
+#        define JIGGLER_RGB_VAL J_MAX_VAL
 #    endif
 #endif
 
@@ -62,22 +96,22 @@ static struct {
 
 static uint32_t rgb_cb(uint32_t trigger_time, void *cb_arg) {
     g_rgb_hue++;
-    rgblight_sethsv_noeeprom(g_rgb_hue, JIGGLER_RGB_SAT, JIGGLER_RGB_VAL);
+    J_SET_HSV(g_rgb_hue, JIGGLER_RGB_SAT, JIGGLER_RGB_VAL);
     return JIGGLER_RGB_STEP_MS;
 }
 
 static void rgb_start(void) {
-    g_saved.enabled = rgblight_is_enabled();
-    g_saved.mode    = rgblight_get_mode();
-    g_saved.hue     = rgblight_get_hue();
-    g_saved.sat     = rgblight_get_sat();
-    g_saved.val     = rgblight_get_val();
-    g_saved.speed   = rgblight_get_speed();
+    g_saved.enabled = J_IS_ENABLED();
+    g_saved.mode    = J_GET_MODE();
+    g_saved.hue     = J_GET_HUE();
+    g_saved.sat     = J_GET_SAT();
+    g_saved.val     = J_GET_VAL();
+    g_saved.speed   = J_GET_SPEED();
 
     g_rgb_hue = g_saved.hue;
-    rgblight_enable_noeeprom();
-    rgblight_mode_noeeprom(RGBLIGHT_MODE_STATIC_LIGHT);
-    rgblight_sethsv_noeeprom(g_rgb_hue, JIGGLER_RGB_SAT, JIGGLER_RGB_VAL);
+    J_ENABLE();
+    J_SET_MODE(J_MODE_STATIC);
+    J_SET_HSV(g_rgb_hue, JIGGLER_RGB_SAT, JIGGLER_RGB_VAL);
     g_rgb_token = defer_exec(JIGGLER_RGB_STEP_MS, rgb_cb, NULL);
 }
 
@@ -86,12 +120,12 @@ static void rgb_stop(void) {
     g_rgb_token = INVALID_DEFERRED_TOKEN;
 
     // Restore everything in RAM only; EEPROM was never touched.
-    rgblight_enable_noeeprom();
-    rgblight_set_speed_noeeprom(g_saved.speed);
-    rgblight_sethsv_noeeprom(g_saved.hue, g_saved.sat, g_saved.val);
-    rgblight_mode_noeeprom(g_saved.mode);
+    J_ENABLE();
+    J_SET_SPEED(g_saved.speed);
+    J_SET_HSV(g_saved.hue, g_saved.sat, g_saved.val);
+    J_SET_MODE(g_saved.mode);
     if (!g_saved.enabled) {
-        rgblight_disable_noeeprom();
+        J_DISABLE();
     }
 }
 #endif
