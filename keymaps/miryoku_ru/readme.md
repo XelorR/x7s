@@ -106,6 +106,22 @@ Layer order differs from the reference (there TAP is layer 1 for the Keychron Ma
 
 ---
 
+## RGB layer indicator
+
+By default the two LEDs show the highest active layer with a steady colour (no blinking, no animation). The layer colours are drawn with RGBLIGHT layers over a static base mode, so `UG_TOGG` on MEDIA switches the indicator off, and `UG_VALU` / `UG_VALD` set its brightness (`RGBLIGHT_LAYERS_RETAIN_VAL`). While the mouse jiggler runs, the indicator gives way to its rainbow.
+
+Three palettes, picked by the default layer:
+
+- **EN** (BASE, TAP and anything held on top of them): saturated greens, teals, cyans and blues. BASE is emerald green.
+- **RU** (EXTRA, SHORTCUT, NAV_E / NUM_E / SYM_E, anything held on EXTRA): crimson, reds, oranges, ambers and yellow. EXTRA is crimson. SHORTCUT keeps the EXTRA colour, so Ctrl+C in Russian does not flicker the LEDs.
+- **GAME** (GAME, GMFN, FUN held on GAME): washed-out pastels (pale green / yellow / pink).
+
+An overlay has the colour of its source layer in the RU palette. Every RU hue is derived from the EN one (`RU_BASE + (EN − EN_BASE) × 4/5`), so BASE → NUM and EXTRA → NUM_E are the same step in order and direction (20% shorter in RU), with the same saturation and brightness. Layers without an overlay (MEDIA, MOUSE, BUTTON, FUN) follow the same rule, taking the palette of the default layer.
+
+Tuning lives in `keymap.c` (`LED_PAIR(...)` hues, `U_LED_EN_BASE` / `U_LED_RU_BASE`, `U_LED_PASTEL`) and `config.h` (`RGBLIGHT_MAX_LAYERS`, `RGBLIGHT_DEFAULT_*`). Defaults only apply to a fresh EEPROM; the static mode is also forced at power-up without saving.
+
+---
+
 ## Mouse jiggler
 
 **Goal.** Keep the host from sleeping or locking the screen with the smallest possible movement. The cursor looks still, so an external mouse stays usable (unlike circular jigglers that keep the pointer moving all the time).

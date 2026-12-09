@@ -63,3 +63,19 @@
 
 // NB: keymap uses 16 layers (0..15) = the limit of the default 16-bit layer_state_t.
 // Adding any layer requires: #define LAYER_STATE_32BIT
+
+/* ---------------- RGB layer indicator (see "LED layer indicator" in keymap.c) ---------------- */
+
+// 9 functions x 2 palettes (EN, RU) + 3 game slots
+#undef RGBLIGHT_MAX_LAYERS
+#define RGBLIGHT_MAX_LAYERS 21
+
+// Steady light by default (the board's stock default is the blinking Christmas effect).
+// Only matters on a fresh EEPROM; keymap.c also forces it at power-up without saving.
+#undef RGBLIGHT_DEFAULT_MODE
+#define RGBLIGHT_DEFAULT_MODE RGBLIGHT_MODE_STATIC_LIGHT
+
+// Brightness of the layer colours follows the RGB value keys (UG_VALU/UG_VALD on MEDIA)
+#define RGBLIGHT_LAYERS_RETAIN_VAL
+#undef RGBLIGHT_DEFAULT_VAL
+#define RGBLIGHT_DEFAULT_VAL 140

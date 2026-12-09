@@ -262,12 +262,113 @@ static layer_state_t overlay(layer_state_t s, uint8_t src, uint8_t ov, bool enab
     return s;
 }
 
+/* ========================================================================== */
+/* LED layer indicator                                                        */
+/* ========================================================================== */
+// The two LEDs (one per half) show the highest active layer with a steady colour.
+// Three palettes, chosen by the *default* layer:
+//   EN   BASE / TAP and every layer held on top of them: greens, teals, cyans, blues
+//        (BASE = emerald green)
+//   RU   EXTRA, SHORTCUT, NAV_E / NUM_E / SYM_E (and any other layer held on EXTRA):
+//        crimson, reds, oranges, ambers, yellow (EXTRA = crimson)
+//   GAME GAME / GMFN / FUN held on GAME: washed-out pastels, unlike the saturated EN / RU
+// An overlay uses the colour of its source layer, only in the RU palette, so
+// BASE -> NUM and EXTRA -> NUM_E are the same step: every RU hue is derived from the EN one
+// as RU_BASE + (EN - EN_BASE) * 4/5 (same order, same direction, steps 20% shorter; S and V equal).
+// While the mouse jiggler runs, the layer colours are switched off so its rainbow shows.
+#ifndef U_LED_VAL
+#    define U_LED_VAL 140 // used only if RGBLIGHT_LAYERS_RETAIN_VAL is unsupported
+#endif
+#define U_LED_EN_BASE 112 // emerald green (about 158 deg), the anchor of the EN palette
+#define U_LED_RU_BASE 250 // crimson (about 352 deg), the anchor of the RU palette
+#define LED_RU_HUE(hue) ((uint8_t)(U_LED_RU_BASE + (((int)(hue) - U_LED_EN_BASE) * 4) / 5))
+#define U_LED_PASTEL 150  // saturation of the game palette
+
+#define LED_SEG(name, hue, sat) \
+    static const rgblight_segment_t PROGMEM name[] = RGBLIGHT_LAYER_SEGMENTS({0, RGBLIGHT_LED_COUNT, (uint8_t)(hue), (sat), U_LED_VAL})
+#define LED_PAIR(fn, hue)                 \
+    LED_SEG(led_en_##fn, (hue), 255);     \
+    LED_SEG(led_ru_##fn, LED_RU_HUE(hue), 255)
+
+// EN hues (RU follows from LED_RU_HUE). Frequently used layers (BASE, NAV, NUM, SYM)
+// are kept apart by rarely used ones. TAP is never shown under EXTRA, so its RU slot is unused.
+LED_PAIR(tap,    88);              // green
+LED_PAIR(base,   U_LED_EN_BASE);   // emerald      | RU: crimson
+LED_PAIR(mouse,  123);             // spring-teal  | RU: red
+LED_PAIR(nav,    133);             // teal-cyan    | RU: red-orange
+LED_PAIR(media,  143);             // cyan         | RU: orange
+LED_PAIR(num,    153);             // azure        | RU: amber-orange
+LED_PAIR(button, 162);             // sky blue     | RU: amber
+LED_PAIR(sym,    170);             // blue         | RU: amber-yellow
+LED_PAIR(fun,    178);             // royal blue   | RU: yellow
+LED_SEG(led_game, 85, U_LED_PASTEL); // pale green
+LED_SEG(led_gmfn, 43, U_LED_PASTEL); // pale yellow
+LED_SEG(led_gfun, 0,  U_LED_PASTEL); // pale pink (FUN held on GAME)
+
+enum led_fn { LF_TAP, LF_BASE, LF_MOUSE, LF_NAV, LF_MEDIA, LF_NUM, LF_BUTTON, LF_SYM, LF_FUN, LF_COUNT };
+enum led_slot {
+    LS_EN   = 0,
+    LS_RU   = LF_COUNT,
+    LS_GAME = 2 * LF_COUNT,
+    LS_GMFN,
+    LS_GFUN,
+    LS_COUNT,
+};
+_Static_assert(LS_COUNT <= RGBLIGHT_MAX_LAYERS, "raise RGBLIGHT_MAX_LAYERS in config.h");
+
+// Order = slot index (enum led_fn, EN block, RU block, then the game slots)
+static const rgblight_segment_t *const PROGMEM led_layers[] = RGBLIGHT_LAYERS_LIST(
+    led_en_tap, led_en_base, led_en_mouse, led_en_nav, led_en_media, led_en_num, led_en_button, led_en_sym, led_en_fun,
+    led_ru_tap, led_ru_base, led_ru_mouse, led_ru_nav, led_ru_media, led_ru_num, led_ru_button, led_ru_sym, led_ru_fun,
+    led_game, led_gmfn, led_gfun);
+
+// Function of a layer, i.e. which colour it gets inside its palette
+static uint8_t led_fn_of(uint8_t layer) {
+    switch (layer) {
+        case U_TAP:    return LF_TAP;
+        case U_MOUSE:  return LF_MOUSE;
+        case U_NAV:
+        case U_NAV_E:  return LF_NAV;
+        case U_MEDIA:  return LF_MEDIA;
+        case U_NUM:
+        case U_NUM_E:  return LF_NUM;
+        case U_BUTTON: return LF_BUTTON;
+        case U_SYM:
+        case U_SYM_E:  return LF_SYM;
+        case U_FUN:    return LF_FUN;
+        default:       return LF_BASE; // BASE, EXTRA, SHORTCUT: the alpha layer of the palette
+    }
+}
+
+static uint8_t led_slot_for(layer_state_t state) {
+    uint8_t top = get_highest_layer(state);
+    if (g_default_layer > top) top = g_default_layer; // default layers take part in the stack too
+    if (g_default_layer == U_GAME) {
+        return top == U_GMFN ? LS_GMFN : (top == U_FUN ? LS_GFUN : LS_GAME);
+    }
+    return (extra_is_default() ? LS_RU : LS_EN) + led_fn_of(top);
+}
+
+#define LED_SLOT_NONE 0xFF
+static uint8_t g_led_slot = LED_SLOT_NONE;
+
+static void led_apply(layer_state_t state) {
+    if (!is_keyboard_master()) return; // the slave gets the layer mask from the master
+    uint8_t slot = jiggler_is_active() ? LED_SLOT_NONE : led_slot_for(state);
+    if (slot == g_led_slot) return;
+    g_led_slot = slot;
+    for (uint8_t i = 0; i < LS_COUNT; i++) {
+        rgblight_set_layer_state(i, i == slot);
+    }
+}
+
 layer_state_t layer_state_set_user(layer_state_t state) {
     bool ex = extra_is_default();
     state   = overlay(state, U_NAV, U_NAV_E, ex);
     state   = overlay(state, U_NUM, U_NUM_E, ex);
     state   = overlay(state, U_SYM, U_SYM_E, ex);
     if (!ex) state &= ~LBIT(U_SHORTCUT);
+    led_apply(state);
     return state;
 }
 
@@ -292,6 +393,9 @@ layer_state_t default_layer_state_set_user(layer_state_t state) {
 
 void keyboard_post_init_user(void) {
     g_default_layer = get_highest_layer(default_layer_state);
+    rgblight_layers = led_layers;
+    rgblight_mode_noeeprom(RGBLIGHT_MODE_STATIC_LIGHT); // no blinking under the layer colours
+    led_apply(layer_state);
 }
 
 // Mod-tap hold is processed before the buffered letter, so the letter already
@@ -302,6 +406,7 @@ void post_process_record_user(uint16_t keycode, keyrecord_t *record) {
 
 void housekeeping_task_user(void) {
     update_shortcut_layer();
+    led_apply(layer_state); // picks up jiggler start / stop
 }
 
 /* ========================================================================== */
