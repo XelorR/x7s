@@ -1,7 +1,10 @@
 // Miryoku-RU keymap for X.Tips X7S — port of the reference implementation
-// (keychron/k11_max/jis_encoder/rgb/keymaps/miryoku_ru). Only the 3x5+3 core is ported.
-// Miryoku (Colemak-DH, ' instead of ;) + QWERTY "extra" for ЙЦУКЕН,
-// shortcuts by base positions, HRM with Chordal Hold / Flow Tap, gaming layers.
+// (keychron/k11_max/jis_encoder/rgb/keymaps/miryoku_ru, see PORTING.md there).
+// Class A (3+3 thumbs), column-staggered, core keys only: the 3x5+3 core is ported,
+// the board extras of the reference do not exist here.
+// Miryoku (plain Colemak instead of the default Colemak-DH, ' instead of ;) + QWERTY
+// "extra" for ЙЦУКЕН, shortcuts by base positions, HRM with Chordal Hold / Flow Tap,
+// Colemak TAP (training layer), gaming layers.
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include QMK_KEYBOARD_H
@@ -26,14 +29,16 @@
 /* ========================================================================== */
 /* Layers                                                                     */
 /* ========================================================================== */
+// Same order as the reference (BASE 0, TAP 1). The X7S has no Mac/Win switch, so the
+// order is not required by hardware here; it is kept to stay identical to the reference.
 // Order matters: QMK picks the highest active layer, default layers included.
 // GAME is a default layer, so it must sit below FUN / GMFN.
 // SHORTCUT must be above EXTRA but below every momentary layer.
 enum layers {
-    U_BASE,     // Colemak-DH + HRM (OS: US)
+    U_BASE,     // 0: Colemak + HRM (OS: US)
+    U_TAP,      // 1: Colemak, no tap-hold (training layer; ortho / col-staggered rule)
     U_EXTRA,    // QWERTY + HRM (OS: RU -> ЙЦУКЕН)
-    U_TAP,      // Colemak-DH, no tap-hold
-    U_GAME,     // gaming (default layer)
+    U_GAME,     // gaming (default layer, entered by combo)
     U_SHORTCUT, // copy of BASE, auto-on while Ctrl/Alt/Gui is active on EXTRA
     U_BUTTON,
     U_NAV,
@@ -54,13 +59,14 @@ enum layers {
 /* Keycodes                                                                   */
 /* ========================================================================== */
 enum custom_keycodes {
-    LANG_US = SAFE_RANGE, // Ctrl+Shift+8
-    LANG_RU,              // Ctrl+Shift+7
+    LANG_US = SAFE_RANGE, // switch OS to US (chord depends on g_lang_scheme)
+    LANG_RU,              // switch OS to RU (chord depends on g_lang_scheme)
     TO_US_BASE,           // US + default BASE
     TO_RU_EXTRA,          // RU + default EXTRA
     CW_RU,                // Caps Word that treats ;'[],.` as letters
     GAME_ENTER,           // go to GAME (combo on BASE / EXTRA / TAP)
     GAME_EXIT,            // leave GAME back to the previous alpha layer
+    TAP_EXIT,             // leave TAP back to the previous alpha layer (combo on TAP)
     JIGGLE,               // mouse jiggler (jiggler.c): tap to start, any key stops
     LNG_CSP,              // OS language shortcut scheme: Ctrl+Space for both US and RU
     LNG_CSF,              // scheme: Ctrl+Shift+8 (US) / Ctrl+Shift+7 (RU), the default
@@ -79,12 +85,32 @@ typedef enum {
 #define U_NA KC_NO // present but not available for use
 #define U_NU KC_NO // available but not used
 
-// Clipboard: Ctrl/Shift+Ins work the same in US and RU OS layouts
-#define U_UND C(KC_Z)
-#define U_CUT C(KC_X)
-#define U_CPY C(KC_INS)
-#define U_PST S(KC_INS)
-#define U_RDO C(KC_Y)
+// Editing shortcuts, selected by U_SHORTCUTS in config.h
+#if U_SHORTCUTS == U_SC_MAC
+#    define U_UND G(KC_Z)
+#    define U_CUT G(KC_X)
+#    define U_CPY G(KC_C)
+#    define U_PST G(KC_V)
+#    define U_RDO G(S(KC_Z))
+#    define U_TPRV G(S(KC_LBRC)) // previous tab (class B ports only, unused here)
+#    define U_TNXT G(S(KC_RBRC)) // next tab
+#    define U_PSCR G(S(KC_4))    // area screenshot (class B ports only, unused here)
+#else
+#    define U_UND C(KC_Z)
+#    define U_RDO C(KC_Y)
+#    define U_TPRV C(KC_PGUP)
+#    define U_TNXT C(KC_PGDN)
+#    define U_PSCR KC_PSCR
+#    if U_SHORTCUTS == U_SC_WIN_CTRL
+#        define U_CUT C(KC_X)
+#        define U_CPY C(KC_C)
+#        define U_PST C(KC_V)
+#    else // U_SC_WIN_INS: Ctrl/Shift+Ins also work in terminals
+#        define U_CUT C(KC_X)
+#        define U_CPY C(KC_INS)
+#        define U_PST S(KC_INS)
+#    endif
+#endif
 
 /* ========================================================================== */
 /* Tap dances (Miryoku: double tap to lock default layer / reset)             */
@@ -119,16 +145,45 @@ enum {
 #define THUMBS_HOLD \
     LT(U_MEDIA, KC_ESC), LT(U_NAV, KC_SPC), LT(U_MOUSE, KC_TAB), LT(U_SYM, KC_ENT), LT(U_NUM, KC_BSPC), LT(U_FUN, KC_DEL)
 
-// Colemak-DH, ' instead of ; — used for BASE and SHORTCUT
+// Alpha layers. LAYER_BASE is used for BASE and SHORTCUT, LAYER_TAP is the same letters
+// without tap-holds (ortho / col-staggered rule: TAP is a Colemak training layer).
+// Core keys only, so ' replaces ; on the right pinky top row (Miryoku style); ; is on NUM.
+// Exactly one pair of LAYER_BASE / LAYER_TAP must be active. To switch, comment one block
+// out and uncomment the other. See readme, "Using your own alpha layout".
+
+// Colemak (active). Miryoku defaults to Colemak-DH.
+#define LAYER_BASE X7S_LAYOUT( \
+    KC_Q,               KC_W,          KC_F,          KC_P,          KC_G,     KC_J,     KC_L,          KC_U,          KC_Y,           KC_QUOT, \
+    LGUI_T(KC_A),       LALT_T(KC_R),  LCTL_T(KC_S),  LSFT_T(KC_T),  KC_D,     KC_H,     LSFT_T(KC_N),  LCTL_T(KC_E),  LALT_T(KC_I),   LGUI_T(KC_O), \
+    LT(U_BUTTON, KC_Z), ALGR_T(KC_X),  KC_C,          KC_V,          KC_B,     KC_K,     KC_M,          KC_COMM,       ALGR_T(KC_DOT), LT(U_BUTTON, KC_SLSH), \
+    THUMBS_HOLD)
+#define LAYER_TAP X7S_LAYOUT( \
+    KC_Q,    KC_W,    KC_F,    KC_P,    KC_G,       KC_J,    KC_L,    KC_U,    KC_Y,    KC_QUOT, \
+    KC_A,    KC_R,    KC_S,    KC_T,    KC_D,       KC_H,    KC_N,    KC_E,    KC_I,    KC_O, \
+    KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,       KC_K,    KC_M,    KC_COMM, KC_DOT,  KC_SLSH, \
+                      KC_ESC,  KC_SPC,  KC_TAB,     KC_ENT,  KC_BSPC, KC_DEL)
+
+// Colemak-DH, matrix version (the Miryoku default, no angle mod).
+/*
 #define LAYER_BASE X7S_LAYOUT( \
     KC_Q,               KC_W,          KC_F,          KC_P,          KC_B,     KC_J,     KC_L,          KC_U,          KC_Y,           KC_QUOT, \
     LGUI_T(KC_A),       LALT_T(KC_R),  LCTL_T(KC_S),  LSFT_T(KC_T),  KC_G,     KC_M,     LSFT_T(KC_N),  LCTL_T(KC_E),  LALT_T(KC_I),   LGUI_T(KC_O), \
     LT(U_BUTTON, KC_Z), ALGR_T(KC_X),  KC_C,          KC_D,          KC_V,     KC_K,     KC_H,          KC_COMM,       ALGR_T(KC_DOT), LT(U_BUTTON, KC_SLSH), \
     THUMBS_HOLD)
+#define LAYER_TAP X7S_LAYOUT( \
+    KC_Q,    KC_W,    KC_F,    KC_P,    KC_B,       KC_J,    KC_L,    KC_U,    KC_Y,    KC_QUOT, \
+    KC_A,    KC_R,    KC_S,    KC_T,    KC_G,       KC_M,    KC_N,    KC_E,    KC_I,    KC_O, \
+    KC_Z,    KC_X,    KC_C,    KC_D,    KC_V,       KC_K,    KC_H,    KC_COMM, KC_DOT,  KC_SLSH, \
+                      KC_ESC,  KC_SPC,  KC_TAB,     KC_ENT,  KC_BSPC, KC_DEL)
+*/
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [U_BASE] = LAYER_BASE,
+
+    // Same letters as BASE, no tap-hold. Thumbs: Miryoku TAP (Esc Space Tab | Enter Bspc Del).
+    // Entered by tap dance (TD_TAP), left by the q + ' combo (both top-row pinky keys).
+    [U_TAP] = LAYER_TAP,
 
     // Plain QWERTY with ; in place (= Ж in ЙЦУКЕН). Same HRM / LT positions as BASE.
     [U_EXTRA] = X7S_LAYOUT(
@@ -137,12 +192,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         LT(U_BUTTON, KC_Z), ALGR_T(KC_X),  KC_C,          KC_V,          KC_B,     KC_N,     KC_M,          KC_COMM,       ALGR_T(KC_DOT), LT(U_BUTTON, KC_SLSH),
         THUMBS_HOLD),
 
-    [U_TAP] = X7S_LAYOUT(
-        KC_Q,    KC_W,    KC_F,    KC_P,    KC_B,       KC_J,    KC_L,    KC_U,    KC_Y,    KC_QUOT,
-        KC_A,    KC_R,    KC_S,    KC_T,    KC_G,       KC_M,    KC_N,    KC_E,    KC_I,    KC_O,
-        KC_Z,    KC_X,    KC_C,    KC_D,    KC_V,       KC_K,    KC_H,    KC_COMM, KC_DOT,  KC_SLSH,
-                          KC_ESC,  KC_SPC,  KC_TAB,     KC_ENT,  KC_BSPC, KC_DEL),
-
+    // Core: WASD-style left hand shifted one column right, arrows on the right.
+    // Thumbs: Alt / Space / GMFN | Enter / Space / FUN.
     [U_GAME] = X7S_LAYOUT(
         KC_TAB,  KC_Q,    KC_W,    KC_E,    KC_R,       U_NA,    U_NA,    KC_UP,   U_NA,    KC_TAB,
         KC_LSFT, KC_A,    KC_S,    KC_D,    KC_F,       U_NA,    KC_LEFT, KC_DOWN, KC_RGHT, KC_RSFT,
@@ -179,7 +230,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                           U_NA,    U_NA,    U_NA,       MS_BTN2, MS_BTN1, MS_BTN3),
 
     // Left index column: OS language shortcut scheme (T: Ctrl+Space, G: Ctrl+Shift+8/7
-    // default, B: Win+Space)
+    // default, B: Win+Space). No wireless hosts on this board: bottom-right row unused.
     [U_MEDIA] = X7S_LAYOUT(
         TD_BOOT, TD_TAP,  TD_EXTR, TD_BASE, LNG_CSP,    UG_TOGG, UG_NEXT, UG_HUEU, UG_SATU, UG_VALU,
         KC_LGUI, KC_LALT, KC_LCTL, KC_LSFT, LNG_CSF,    U_NU,    KC_MPRV, KC_VOLD, KC_VOLU, KC_MNXT,
@@ -218,6 +269,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         KC_F10,  KC_F1,   KC_F2,   KC_F3,   KC_PAUS,    U_NA,    TD_FUN,  TD_MEDI, KC_ALGR, KC_DEL,
                           KC_APP,  KC_SPC,  KC_TAB,     U_NA,    U_NA,    U_NA),
 
+    // Held from GAME (left inner thumb). Numpad 1-9 under WASD + the QWERTY keys GAME hides.
+    // Right inner thumb = back to the alpha layer used before GAME.
     [U_GMFN] = X7S_LAYOUT(
         KC_ESC,  KC_7,    KC_8,    KC_9,    KC_T,       KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,
         KC_I,    KC_4,    KC_5,    KC_6,    KC_G,       KC_H,    KC_J,    KC_K,    KC_L,    KC_SCLN,
@@ -242,8 +295,9 @@ const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM = X7S_LAYOUT(
 /* ========================================================================== */
 /* State: default layer, overlays, shortcut layer                             */
 /* ========================================================================== */
-static uint8_t g_default_layer = U_BASE;
+static uint8_t g_default_layer  = U_BASE;
 static uint8_t g_pre_game_layer = U_BASE;
+static uint8_t g_alpha_layer    = U_BASE; // last BASE / EXTRA default, target of TAP_EXIT
 static bool    g_cw_ru         = false;
 
 // Mods that make EXTRA fall through to BASE positions. Shift and AltGr excluded.
@@ -386,6 +440,7 @@ static void update_shortcut_layer(void) {
 
 layer_state_t default_layer_state_set_user(layer_state_t state) {
     g_default_layer = get_highest_layer(state);
+    if (g_default_layer == U_BASE || g_default_layer == U_EXTRA) g_alpha_layer = g_default_layer;
     layer_state_set(layer_state); // re-evaluate overlays for the new default
     update_shortcut_layer();
     return state;
@@ -461,9 +516,12 @@ enum combo_events {
     CB_E_QUOT,
     CB_E_RBRC,
     CB_E_GRV,
-    // BASE / TAP (Colemak-DH f+u) and EXTRA (qwerty e+i): middle fingers, top row
+    // Middle fingers, top row: Colemak f+u (BASE, TAP), qwerty e+i (EXTRA).
+    // TAP is Colemak on this board (ortho / col-staggered rule), so it uses f+u.
     CB_GAME_CM,
     CB_GAME_QW,
+    // TAP only: both top-row pinky keys (qwerty Q + P positions = q + ')
+    CB_TAP_EXIT,
 };
 
 const uint16_t PROGMEM cmb_b_us[]   = {KC_W, KC_P, COMBO_END};
@@ -476,6 +534,7 @@ const uint16_t PROGMEM cmb_e_rbrc[] = {KC_M, KC_COMM, COMBO_END};
 const uint16_t PROGMEM cmb_e_grv[]  = {KC_COMM, ALGR_T(KC_DOT), COMBO_END};
 const uint16_t PROGMEM cmb_game_cm[] = {KC_F, KC_U, COMBO_END};
 const uint16_t PROGMEM cmb_game_qw[] = {KC_E, KC_I, COMBO_END};
+const uint16_t PROGMEM cmb_tap_exit[] = {KC_Q, KC_QUOT, COMBO_END};
 
 combo_t key_combos[] = {
     [CB_B_US]   = COMBO(cmb_b_us, LANG_US),
@@ -488,6 +547,7 @@ combo_t key_combos[] = {
     [CB_E_GRV]  = COMBO(cmb_e_grv, KC_GRV),   // ё
     [CB_GAME_CM] = COMBO(cmb_game_cm, GAME_ENTER),
     [CB_GAME_QW] = COMBO(cmb_game_qw, GAME_ENTER),
+    [CB_TAP_EXIT] = COMBO(cmb_tap_exit, TAP_EXIT),
 };
 
 bool combo_should_trigger(uint16_t combo_index, combo_t *combo, uint16_t keycode, keyrecord_t *record) {
@@ -501,6 +561,8 @@ bool combo_should_trigger(uint16_t combo_index, combo_t *combo, uint16_t keycode
             return top == U_BASE || top == U_TAP;
         case CB_GAME_QW:
             return top == U_EXTRA;
+        case CB_TAP_EXIT:
+            return top == U_TAP;
         default:
             return top == U_EXTRA;
     }
@@ -634,6 +696,9 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             return false;
         case GAME_EXIT:
             if (pressed) set_default(g_pre_game_layer);
+            return false;
+        case TAP_EXIT:
+            if (pressed) set_default(g_alpha_layer);
             return false;
     }
     return true;
